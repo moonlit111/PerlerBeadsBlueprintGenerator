@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 44" shape-rendering="crispEdges">
+<defs>
+<g id="tree">
+<path fill="#638b86" d="M-6 0v-9h-3v-6h1v-4h2v-3h3v-2h6v2h3v3h2v4h1v6H6v9z"/>
+<path fill="#a1daa1" d="M-7-11v-7h2v-3h3v-2h5v2h2v3h2v3H3v2h-6v2z"/>
+<path fill="#c7e999" d="M-6-15v-3h2v-2h2v-2h4v3h-3v2h-2v2z"/>
+</g>
+<g id="flower"><path fill="#58956a" d="M0 0v-5h1v3h2v1H1v1z"/><path fill="#fff" d="M0-7h1v1h2v2H1v1H0v-1h-2v-2h2z"/><path fill="#ffb344" d="M0-6h1v2H0z"/></g>
+<g id="mush"><path fill="#62455c" d="M-3 0v-3h-2v-4h1v-2h2v-1h4v1h2v2h1v4H3v3z"/><path fill="#ff756d" d="M-4-4v-3h1v-1h2v-1h3v1h1v1h1v3z"/><path fill="#fffade" d="M-2-3h4v2h-4zM-2-8h2v2h-2zM2-6h1v1H2z"/></g>
+</defs>
+<path fill="#b2a9e6" d="M0 20h25v3h15v4h24v4h37v-6h20v-5h20v3h22v4h44v-5h25v-4h16v-4h29v4h33v6h25v-4h25v24H0z"/>
+<path fill="#9b90db" d="M0 31h67v-3h18v-3h22v4h23v4h70v-6h35v4h47v-5h42v-4h22v9h14v13H0z"/>
+<use href="#tree" x="11" y="38"/><use href="#tree" x="31" y="44"/><use href="#tree" x="325" y="43"/><use href="#tree" x="346" y="38"/>
+<path fill="#72b68d" d="M0 28h15v3h12v3h14v2h23v2h26v-2h29v-2h19v2h48v2h40v-3h23v-2h32v3h25v-2h20v-3h16v-3h18v16H0z"/>
+<path fill="#bade8e" d="M0 31h15v3h12v3h14v2h23v2h26v-2h29v-2h19v2h48v2h40v-3h23v-2h32v3h25v-2h20v-3h16v-3h18v13H0z"/>
+<use href="#flower" x="5" y="36"/><use href="#flower" x="19" y="40"/><use href="#mush" x="38" y="41"/><use href="#flower" x="59" y="43"/><use href="#flower" x="98" y="42"/><use href="#flower" x="126" y="40"/><use href="#flower" x="156" y="42"/><use href="#flower" x="197" y="43"/><use href="#flower" x="232" y="41"/><use href="#mush" x="270" y="41"/><use href="#flower" x="286" y="42"/><use href="#flower" x="315" y="39"/><use href="#mush" x="335" y="40"/><use href="#flower" x="351" y="39"/>
+</svg>

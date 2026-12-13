@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" shape-rendering="crispEdges">
+<defs>
+<g id="c"><path fill="#fff7fc" d="M0 16h4v-4h5V9h7V5h4V2h5V0h10v3h5v4h3v3h8v3h4v3h6v3H0z"/><path fill="#edddff" d="M0 17h13v-2h5v-3h5v3h8v2h12v-2h7v2h11v3H0z"/></g>
+<path id="s" fill="#fffde8" d="M2 0h1v2h2v1H3v2H2V3H0V2h2z"/>
+</defs>
+<use href="#c" x="-24" y="15"/><use href="#c" x="360" y="15"/>
+<use href="#c" x="60" y="43"/><use href="#c" x="257" y="19"/><use href="#c" x="320" y="87"/>
+<use href="#c" x="37" y="105"/><use href="#c" x="-16" y="146"/><use href="#c" x="368" y="146"/>
+<use href="#s" x="48" y="23"/><use href="#s" x="87" y="37"/><use href="#s" x="192" y="21"/><use href="#s" x="233" y="30"/><use href="#s" x="338" y="24"/><use href="#s" x="377" y="72"/><use href="#s" x="24" y="64"/><use href="#s" x="55" y="97"/><use href="#s" x="362" y="156"/>
+</svg>

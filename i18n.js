@@ -4,6 +4,8 @@
 const translations = {
     "zh-CN": {
         "app_title": "拼豆图纸工坊",
+        "btn_confirm": "确认",
+        "btn_cancel": "取消",
         "tab_generation": "图纸生成",
         "tab_editing": "图纸编辑",
         "tab_identify": "颜色识别",
@@ -32,8 +34,8 @@ const translations = {
         
         // 网格设置
         "label_grid_select_size": "框选网格大小 (NxN)",
-        "label_grid_width": "网格宽度(px/格) (A/D)",
-        "label_grid_height": "网格高度(px/格) (W/S)",
+        "label_grid_width": "网格宽度(px/格)",
+        "label_grid_height": "网格高度(px/格)",
         "label_offset_x": "横轴偏移(px) (Ctrl ←/→)",
         "label_offset_y": "纵轴偏移(px) (Ctrl ↑/↓)",
         "label_high_precision": "高精度偏移",
@@ -82,8 +84,30 @@ const translations = {
         "tool_clear": "清空画布",
         
         // 欢迎页
-        "welcome_title": "上传图片开始创作",
-        "welcome_desc": "支持 JPG、PNG、GIF 格式",
+        "welcome_eyebrow": "像素图纸工作台 / 01",
+        "welcome_title": "把像素灵感，拼成实物",
+        "welcome_desc": "导入像素画或照片，生成可编辑、可备料的拼豆图纸。",
+        "pixel_mode_title": "识别像素画",
+        "pixel_mode_desc": "检测原始格子和透明区域",
+        "pixel_mode_action": "选择像素画 →",
+        "photo_mode_title": "照片转图纸",
+        "photo_mode_desc": "裁剪、选尺寸、匹配色卡",
+        "photo_mode_action": "选择图片 →",
+        "local_file_note": "图片在本地浏览器处理",
+        "pixel_detect_title": "像素画网格识别",
+        "pixel_detect_desc": "识别放大像素画的原始格子",
+        "pixel_detect_button": "扫描像素网格",
+        "pixel_detect_idle": "上传像素画后开始扫描",
+        "pixel_output_cols": "输出列数",
+        "pixel_output_rows": "输出行数",
+        "pixel_apply_grid": "应用识别网格",
+        "btn_apply_grid": "应用网格参数",
+        "msg_pixel_detected": "检测到约 {cols} × {rows} 格，格距 {pitchX} × {pitchY} 像素，置信度 {confidence}%",
+        "msg_pixel_detect_low": "未找到稳定放大网格。已提供建议尺寸，可手动调整后应用。",
+        "msg_confirm_grid_change": "重新生成网格会替换当前图纸。可以用撤销恢复，是否继续？",
+        "msg_grid_limit": "网格最多支持单边 2,000 格，且总格数不超过 100,000。",
+        "msg_invalid_grid": "请输入有效的网格尺寸。",
+        "welcome_desc_legacy": "支持 JPG、PNG、GIF 格式",
         "btn_select_image": "选择图片",
         
         // 画布信息
@@ -169,8 +193,8 @@ const translations = {
         "label_contrast": "Contrast",
         
         "label_grid_select_size": "Selection Grid Size (NxN)",
-        "label_grid_width": "Grid Width (px/cell) (A/D)",
-        "label_grid_height": "Grid Height (px/cell) (W/S)",
+        "label_grid_width": "Grid Width (px/cell)",
+        "label_grid_height": "Grid Height (px/cell)",
         "label_offset_x": "X Offset (px) (Ctrl ←/→)",
         "label_offset_y": "Y Offset (px) (Ctrl ↑/↓)",
         "label_high_precision": "High Precision",
@@ -215,8 +239,29 @@ const translations = {
         "tool_export": "Export",
         "tool_clear": "Clear",
         
-        "welcome_title": "Upload Image to Start",
-        "welcome_desc": "Supports JPG, PNG, GIF",
+        "welcome_eyebrow": "PIXEL PATTERN STUDIO / 01",
+        "welcome_title": "Turn Pixel Ideas into Bead Art",
+        "welcome_desc": "Import pixel art or a photo to create an editable bead pattern and materials list.",
+        "pixel_mode_title": "Recognize Pixel Art",
+        "pixel_mode_desc": "Detect the source grid and transparent areas",
+        "pixel_mode_action": "Choose pixel art →",
+        "photo_mode_title": "Photo to Pattern",
+        "photo_mode_desc": "Crop, set the size, and match a palette",
+        "photo_mode_action": "Choose an image →",
+        "local_file_note": "Images are processed in your browser",
+        "pixel_detect_title": "Pixel Grid Detection",
+        "pixel_detect_desc": "Find the source cells in enlarged pixel art",
+        "pixel_detect_button": "Scan Pixel Grid",
+        "pixel_detect_idle": "Upload pixel art to scan its grid",
+        "pixel_output_cols": "Output columns",
+        "pixel_output_rows": "Output rows",
+        "pixel_apply_grid": "Apply Detected Grid",
+        "btn_apply_grid": "Apply Grid Settings",
+        "msg_pixel_detected": "Detected about {cols} × {rows} cells, pitch {pitchX} × {pitchY}px, confidence {confidence}%",
+        "msg_pixel_detect_low": "No stable enlarged grid found. A suggested size is ready for review.",
+        "msg_confirm_grid_change": "Applying a new grid replaces the current pattern. You can undo it. Continue?",
+        "msg_grid_limit": "Grid limit is 2,000 cells per side and 100,000 cells total.",
+        "msg_invalid_grid": "Enter valid grid dimensions.",
         "btn_select_image": "Select Image",
         
         "info_canvas_size": "Canvas Size",
@@ -298,8 +343,8 @@ const translations = {
         "label_contrast": "對比度",
         
         "label_grid_select_size": "框選網格大小 (NxN)",
-        "label_grid_width": "網格寬度(px/格) (A/D)",
-        "label_grid_height": "網格高度(px/格) (W/S)",
+        "label_grid_width": "網格寬度(px/格)",
+        "label_grid_height": "網格高度(px/格)",
         "label_offset_x": "橫軸偏移(px) (Ctrl ←/→)",
         "label_offset_y": "縱軸偏移(px) (Ctrl ↑/↓)",
         "label_high_precision": "高精度偏移",
@@ -344,8 +389,29 @@ const translations = {
         "tool_export": "匯出圖紙",
         "tool_clear": "清空畫布",
         
-        "welcome_title": "上傳圖片開始創作",
-        "welcome_desc": "支援 JPG、PNG、GIF 格式",
+        "welcome_eyebrow": "像素圖紙工作台 / 01",
+        "welcome_title": "把像素靈感，拼成實物",
+        "welcome_desc": "匯入像素畫或照片，製作可編輯、可備料的拼豆圖紙。",
+        "pixel_mode_title": "識別像素畫",
+        "pixel_mode_desc": "偵測原始格子和透明區域",
+        "pixel_mode_action": "選擇像素畫 →",
+        "photo_mode_title": "照片轉圖紙",
+        "photo_mode_desc": "裁剪、選尺寸、配對色卡",
+        "photo_mode_action": "選擇圖片 →",
+        "local_file_note": "圖片在本機瀏覽器處理",
+        "pixel_detect_title": "像素畫網格識別",
+        "pixel_detect_desc": "識別放大像素畫的原始格子",
+        "pixel_detect_button": "掃描像素網格",
+        "pixel_detect_idle": "上傳像素畫後開始掃描",
+        "pixel_output_cols": "輸出列數",
+        "pixel_output_rows": "輸出行數",
+        "pixel_apply_grid": "套用識別網格",
+        "btn_apply_grid": "套用網格參數",
+        "msg_pixel_detected": "偵測到約 {cols} × {rows} 格，格距 {pitchX} × {pitchY} 像素，信心度 {confidence}%",
+        "msg_pixel_detect_low": "未找到穩定放大網格。已提供建議尺寸，可手動調整後套用。",
+        "msg_confirm_grid_change": "重新生成網格會取代目前圖紙。可以用復原還原，是否繼續？",
+        "msg_grid_limit": "網格最多支援單邊 2,000 格，且總格數不超過 100,000。",
+        "msg_invalid_grid": "請輸入有效的網格尺寸。",
         "btn_select_image": "選擇圖片",
         
         "info_canvas_size": "畫布大小",
@@ -427,8 +493,8 @@ const translations = {
         "label_contrast": "對比度",
         
         "label_grid_select_size": "框選網格大小 (NxN)",
-        "label_grid_width": "網格寬度(px/格) (A/D)",
-        "label_grid_height": "網格高度(px/格) (W/S)",
+        "label_grid_width": "網格寬度(px/格)",
+        "label_grid_height": "網格高度(px/格)",
         "label_offset_x": "橫軸偏移(px) (Ctrl ←/→)",
         "label_offset_y": "縱軸偏移(px) (Ctrl ↑/↓)",
         "label_high_precision": "高精度偏移",
@@ -473,8 +539,29 @@ const translations = {
         "tool_export": "匯出圖紙",
         "tool_clear": "清空畫布",
         
-        "welcome_title": "上傳圖片開始創作",
-        "welcome_desc": "支援 JPG、PNG、GIF 格式",
+        "welcome_eyebrow": "像素圖紙工作台 / 01",
+        "welcome_title": "把像素靈感，拼成實物",
+        "welcome_desc": "匯入像素畫或照片，製作可編輯、可備料的拼豆圖紙。",
+        "pixel_mode_title": "識別像素畫",
+        "pixel_mode_desc": "偵測原始格子和透明區域",
+        "pixel_mode_action": "選擇像素畫 →",
+        "photo_mode_title": "照片轉圖紙",
+        "photo_mode_desc": "裁剪、選尺寸、配對色卡",
+        "photo_mode_action": "選擇圖片 →",
+        "local_file_note": "圖片在本機瀏覽器處理",
+        "pixel_detect_title": "像素畫網格識別",
+        "pixel_detect_desc": "識別放大像素畫的原始格子",
+        "pixel_detect_button": "掃描像素網格",
+        "pixel_detect_idle": "上傳像素畫後開始掃描",
+        "pixel_output_cols": "輸出列數",
+        "pixel_output_rows": "輸出行數",
+        "pixel_apply_grid": "套用識別網格",
+        "btn_apply_grid": "套用網格參數",
+        "msg_pixel_detected": "偵測到約 {cols} × {rows} 格，格距 {pitchX} × {pitchY} 像素，信心度 {confidence}%",
+        "msg_pixel_detect_low": "未找到穩定放大網格。已提供建議尺寸，可手動調整後套用。",
+        "msg_confirm_grid_change": "重新生成網格會取代目前圖紙。可以用復原還原，是否繼續？",
+        "msg_grid_limit": "網格最多支援單邊 2,000 格，且總格數不超過 100,000。",
+        "msg_invalid_grid": "請輸入有效的網格尺寸。",
         "btn_select_image": "選擇圖片",
         
         "info_canvas_size": "畫布大小",
@@ -556,8 +643,8 @@ const translations = {
         "label_contrast": "コントラスト",
         
         "label_grid_select_size": "選択グリッドサイズ (NxN)",
-        "label_grid_width": "グリッド幅(px/マス) (A/D)",
-        "label_grid_height": "グリッド高さ(px/マス) (W/S)",
+        "label_grid_width": "グリッド幅(px/マス)",
+        "label_grid_height": "グリッド高さ(px/マス)",
         "label_offset_x": "Xオフセット(px) (Ctrl ←/→)",
         "label_offset_y": "Yオフセット(px) (Ctrl ↑/↓)",
         "label_high_precision": "高精度オフセット",
@@ -599,11 +686,32 @@ const translations = {
         "tool_remove_bg": "背景削除",
         "tool_undo": "元に戻す",
         "tool_redo": "やり直し",
-        "tool_export": "図案エクスポート",
-        "tool_clear": "キャンバスをクリア",
-        
-        "welcome_title": "画像をアップロードして開始",
-        "welcome_desc": "JPG, PNG, GIF 対応",
+        "tool_export": "書き出し",
+        "tool_clear": "全消去",
+
+        "welcome_eyebrow": "ピクセル図案スタジオ / 01",
+        "welcome_title": "ドットのひらめきをビーズ作品に",
+        "welcome_desc": "ドット絵や写真から、編集できるビーズ図案と材料表を作成します。",
+        "pixel_mode_title": "ドット絵",
+        "pixel_mode_desc": "元のグリッドと透明領域を検出",
+        "pixel_mode_action": "ドット絵を選択 →",
+        "photo_mode_title": "写真から作成",
+        "photo_mode_desc": "切り抜き、サイズ設定、色合わせ",
+        "photo_mode_action": "画像を選択 →",
+        "local_file_note": "画像はブラウザー内で処理されます",
+        "pixel_detect_title": "ドット絵グリッド検出",
+        "pixel_detect_desc": "拡大されたドット絵の元セルを検出",
+        "pixel_detect_button": "グリッドをスキャン",
+        "pixel_detect_idle": "ドット絵をアップロードしてスキャン",
+        "pixel_output_cols": "出力列数",
+        "pixel_output_rows": "出力行数",
+        "pixel_apply_grid": "検出グリッドを適用",
+        "btn_apply_grid": "グリッド設定を適用",
+        "msg_pixel_detected": "約 {cols} × {rows} セル、間隔 {pitchX} × {pitchY}px、信頼度 {confidence}%",
+        "msg_pixel_detect_low": "安定した拡大グリッドを検出できませんでした。推奨サイズを確認してください。",
+        "msg_confirm_grid_change": "グリッドを再生成すると現在の図案が置き換わります。元に戻せます。続行しますか？",
+        "msg_grid_limit": "グリッドは片辺 2,000 マス、合計 100,000 マスまでです。",
+        "msg_invalid_grid": "有効なグリッドサイズを入力してください。",
         "btn_select_image": "画像を選択",
         
         "info_canvas_size": "キャンバスサイズ",
@@ -654,85 +762,123 @@ const translations = {
     }
 };
 
-class I18n {
-    constructor() {
-        this.currentLang = localStorage.getItem('app_language') || 'zh-CN';
-        this.translations = translations;
-    }
-
-    setLanguage(lang) {
-        if (this.translations[lang]) {
-            this.currentLang = lang;
-            localStorage.setItem('app_language', lang);
-            this.updatePage();
-            return true;
-        }
-        return false;
-    }
-
-    t(key, params = {}) {
-        let text = this.translations[this.currentLang][key] || key;
-        for (const [k, v] of Object.entries(params)) {
-            text = text.replace(`{${k}}`, v);
-        }
-        return text;
-    }
-
-    updatePage() {
-        // 更新带有 data-i18n 属性的元素
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (this.translations[this.currentLang][key]) {
-                // 如果是 input 类型的按钮或占位符
-                if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit')) {
-                    el.value = this.t(key);
-                } else if (el.hasAttribute('placeholder')) {
-                    el.placeholder = this.t(key);
-                } else {
-                    // 对于普通元素，只替换文本内容，保留子元素（如图标）
-                    // 这是一个简化的处理，对于复杂的嵌套结构可能需要更精细的处理
-                    // 这里我们假设 data-i18n 元素主要包含文本，或者我们将文本包裹在 span 中
-                    
-                    // 检查是否有子元素
-                    if (el.children.length > 0) {
-                        // 尝试找到专门用于显示文本的子元素，或者寻找文本节点替换
-                        // 这里的策略是：如果有 data-i18n-target，则替换该目标
-                        // 否则，遍历子节点，替换文本节点
-                        let textNodeFound = false;
-                        for (let node of el.childNodes) {
-                            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '') {
-                                node.textContent = this.t(key);
-                                textNodeFound = true;
-                                break; // 只替换第一个非空文本节点
-                            }
-                        }
-                        // 如果没有找到文本节点（可能是纯图标按钮），则添加 title 属性
-                        if (!textNodeFound) {
-                            el.title = this.t(key);
-                        }
-                    } else {
-                        el.textContent = this.t(key);
-                    }
-                }
-            }
-        });
-        
-        // 更新带有 data-i18n-title 属性的元素
-        document.querySelectorAll('[data-i18n-title]').forEach(el => {
-            const key = el.getAttribute('data-i18n-title');
-            el.title = this.t(key);
-        });
-
-        // 更新 HTML title
-        document.title = this.t('app_title');
-
-        // 更新 HTML lang 属性
-        document.documentElement.lang = this.currentLang;
-        
-        // 触发自定义事件，通知其他组件语言已更改
-        window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: this.currentLang } }));
-    }
+// Short labels shared by the desktop panels and the mobile drawers.
+const workshopText = {
+    skins:['界面风格','Themes','介面風格','テーマ'],
+    farm:['麦穗山谷','Wheat Valley','麥穗山谷','麦の谷'],
+    blocks:['方块原野','Block Plains','方塊原野','ブロック草原'],
+    coast:['海风手帐','Seaside Journal','海風手帳','海辺の手帳'],
+    arcade:['霓虹街机','Neon Arcade','霓虹街機','ネオンアーケード'],
+    garden:['像素花园','Pixel Garden','像素花園','ピクセルガーデン'],
+    dayNight:['切换昼夜','Toggle day and night','切換晝夜','昼夜を切り替え'],
+    showLeft:['展开左栏','Show left panel','展開左欄','左パネルを開く'],
+    showRight:['展开右栏','Show right panel','展開右欄','右パネルを開く'],
+    hideLeft:['收起左栏','Hide left panel','收合左欄','左パネルを閉じる'],
+    hideRight:['收起右栏','Hide right panel','收合右欄','右パネルを閉じる'],
+    boardTotal:['本板用量','This board','本板用量','このボード'],
+    label_language:['选择语言','Language','選擇語言','言語'],
+    demo:['示例图纸','Sample','範例圖紙','見本'],
+    gridCount:['框选 N × N 格','Select N × N cells','框選 N × N 格','N × N マスを選択'],
+    build:['拼制模式','Build','拼製模式','制作'],
+    box:['工具箱','Tools','工具箱','ツール'],
+    project:['工程文件','Project','專案檔案','プロジェクト'],
+    save:['保存工程','Save project','儲存專案','保存'],
+    open:['打开工程','Open project','開啟專案','開く'],
+    sample:['发芽小橘猫','Sprout Kitty','發芽小橘貓','芽吹きねこ'],
+    start:['新建图纸','New pattern','新增圖紙','新しい図案'],
+    reset:['打开示例','Open sample','開啟範例','サンプルを開く'],
+    dropHint:['点击上传或拖入图片','Choose or drop an image','點選上傳或拖入圖片','画像を選択またはドロップ'],
+    blank:['空白画布','Blank canvas','空白畫布','白紙から作成'],
+    source:['图片来源','Source','圖片來源','元の画像'],
+    pixel:['像素画','Pixels','像素畫','ドット絵'],
+    photo:['照片','Photo','照片','写真'],
+    chart:['截图','Chart','截圖','図案'],
+    pitchX:['横向格距 (px)','X pitch (px)','橫向格距 (px)','横幅 (px)'],
+    pitchY:['纵向格距 (px)','Y pitch (px)','縱向格距 (px)','縦幅 (px)'],
+    shiftX:['横向偏移','Offset X','橫向偏移','横ずれ'],
+    shiftY:['纵向偏移','Offset Y','縱向偏移','縦ずれ'],
+    lock:['锁定比例','Lock ratio','鎖定比例','比率を固定'],
+    boardSize:['底板边长','Board size','底板邊長','ボードの辺'],
+    boards:['底板数','Boards','底板數','ボード数'],
+    prev:['上一板','Previous board','上一板','前のボード'],
+    next:['下一板','Next board','下一板','次のボード'],
+    row:['高亮行 (0 关)','Row (0 off)','標記行 (0 關)','強調行 (0 オフ)'],
+    done:['标记完成','Mark done','標記完成','完成にする'],
+    undone:['取消完成','Reopen','取消完成','未完了にする'],
+    buildHint:['按左上到右下的顺序拼制。点选色块高亮当前色，再点取消。','Work from top left. Tap a swatch to isolate that color. Tap again to clear.','從左上往右下拼製。點選色塊標示同色，再點取消。','左上から順に作ります。色を選ぶと強調、もう一度で解除。'],
+    rename:['重命名','Rename','重新命名','名前の変更'],
+    code:['显示色号','Show codes','顯示色號','色番号'],
+    beads:['拼豆效果','Bead view','拼豆效果','ビーズ表示'],
+    expand:['专注模式','Focus mode','專注模式','集中表示'],
+    plus:['放大','Zoom in','放大','拡大'],
+    minus:['缩小','Zoom out','縮小','縮小'],
+    fit:['适应画布','Fit to view','符合畫布','画面に合わせる'],
+    target:['图纸设置','Pattern settings','圖紙設定','図案設定'],
+    native:['原尺寸','Native','原尺寸','原寸'],
+    center:['中心取色','Center','中心取色','中央'],
+    limit:['限色 (0 不限)','Colors (0 all)','限色 (0 不限)','色数 (0 全色)'],
+    outer:['去除外部背景','Clear border','去除外部背景','外側の背景を消す'],
+    preview:['预览图纸','Preview','預覽圖紙','プレビュー'],
+    cancelDraft:['放弃预览','Discard preview','放棄預覽','プレビューを破棄'],
+    palette:['调色板','Palette','調色盤','パレット'],
+    current:['当前颜色','Current color','目前顏色','選択中の色'],
+    used:['已用颜色','In use','已用顏色','使用色'],
+    materials:['用量清单','Materials','用量清單','材料一覧'],
+    details:['详情','Details','詳情','詳細'],
+    total:['拼豆总数','Beads','拼豆總數','ビーズ数'],
+    mirror:['水平翻转','Flip','水平翻轉','左右反転'],
+    merge:['合并近色','Merge','合併近色','色を統合'],
+    saved:['已保存','Saved','已儲存','保存済み'],
+    saving:['保存中','Saving','儲存中','保存中'],
+    noSave:['未自动保存','Not saved','未自動儲存','未保存'],
+    badProject:['工程格式无效，原图纸已保留','Invalid project. Current pattern kept.','專案格式無效，原圖紙已保留','無効なファイルです。現在の図案を保持します。'],
+    imageLimit:['图片每边最多 8192 像素，总计最多 1600 万像素','Image limit is 8192 px per side, 16 MP total','圖片每邊最多 8192 像素，共 1600 萬像素','画像は各辺 8192 px、計 1600 万画素まで'],
+    usePrint:['图纸太大，请用分板打印或关闭色号','Use board printing or hide codes for large grids','圖紙太大，請分板列印或關閉色號','分割印刷または色番号を非表示にしてください'],
+    manyPages:['一次最多打印 100 板，请增加底板尺寸或打印当前板','Max 100 boards. Increase board size or print this board.','一次最多列印 100 板，請增大底板或列印目前板','100 枚まで。サイズを増やすか現在のボードを印刷してください'],
+    printBoards:['分板打印 / PDF','Print boards / PDF','分板列印 / PDF','分割印刷 / PDF'],
+    thisBoard:['打印当前板','Print this board','列印這一板','このボードを印刷'],
+    replaceProject:['这会替换当前工程并重置撤销记录。建议先保存工程文件。','This replaces your project and resets undo. Save a copy first.','將取代目前專案並清除復原記錄。建議先儲存。','現在の作品と履歴が置き換わります。先に保存してください。'],
+    keepEdits:['仅合并相邻的近似色，跳过手工修改的格子。','Merge similar neighbors, preserving hand edits.','只合併相鄰近似色，保留手動修改。','手描き部分を残し、隣接する近似色をまとめます。'],
+    verify:['请核对截图网格与色号','Check chart alignment and codes','請核對截圖網格與色號','罫線と色番号を確認'],
+    drawBox:['拖动框选区域','Drag to select','拖曳框選區域','ドラッグで選択'],
+    manual:['手动网格','Manual grid','手動網格','手動調整'],
+    original:['原图','Original','原圖','元画像'],
+    empty:['空格','Empty','空格','空白'],
+    previewOnly:['预览中，确认后替换图纸','Preview only. Apply to replace the pattern.','預覽中，確認後取代圖紙','適用すると図案を置き換えます'],
+    codeZoom:['放大画布后显示色号','Zoom in to see codes','放大後顯示色號','拡大すると色番号を表示'],
+    invalidPalette:['请至少选择一种颜色','Select at least one color','請至少選擇一種顏色','1色以上選択してください']
+};
+['zh-CN','en','zh-TW','ja','zh-HK'].forEach((lang,i)=>{
+    for(const [key,values] of Object.entries(workshopText))
+        translations[lang][key]=values[i===4?2:i];
+});
+Object.assign(translations.en,{app_title:'Bead Studio',tool_remove_bg:'Remove BG',tool_replace:'Replace',tool_eyedropper:'Pick',pixel_mode_title:'Pixel art',photo_mode_title:'From photo',btn_gen_and_edit:'Apply & edit'});
+function preference(key,value) {
+    try {
+        if(value!==undefined) localStorage.setItem(key,value);
+        return localStorage.getItem(key);
+    } catch { return null; }
 }
-
-// 初始化全局 i18n 实例
-const i18n = new I18n();
+const i18n = {
+    currentLang:'zh-CN',
+    t(key,params={}) {
+        const str=translations[this.currentLang][key] || key;
+        return str.replace(/\{(\w+)\}/g,(_,k)=>params[k]??'');
+    },
+    setLanguage(lang) {
+        if(Object.hasOwn(translations,lang)) this.currentLang=lang;
+        preference('app_language',this.currentLang);
+        document.documentElement.lang=this.currentLang;
+        document.title=this.t('app_title');
+        document.querySelectorAll('[data-i18n]').forEach(el=>{
+            const label=this.t(el.dataset.i18n);
+            const node=[...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE && n.textContent.trim());
+            if(node) node.textContent=label;
+            else el.append(label);
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach(el=>{
+            el.title=this.t(el.dataset.i18nTitle);
+            el.setAttribute('aria-label',el.title);
+        });
+    }
+};

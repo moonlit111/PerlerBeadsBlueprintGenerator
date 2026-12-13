@@ -1,0 +1,373 @@
+/* Skins only decorate the workspace. The pattern and exported color codes use the bead palette. */
+#scenery {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    image-rendering: pixelated;
+}
+body:not([data-skin='garden']) :is(.sky, .meadow) {
+    display: none;
+}
+body:not([data-skin='garden']) #canvasScroll {
+    background-image: none;
+}
+body.focus #scenery, #workspace[data-mode=identify] #scenery {
+    display: none;
+}
+body.focus #canvasScroll, #workspace[data-mode=identify] #canvasScroll {
+    background-color: var(--board);
+    background-image: none;
+}
+#modal:has(.theme-list) {
+    width: min(94%, 595px);
+}
+#content:has(.theme-list) {
+    padding: 14px;
+}
+.theme-list {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+.theme-card {
+    grid-column: span 2;
+    display: block;
+    text-align: left;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--paper);
+}
+.theme-card:nth-child(-n+2) {
+    grid-column: span 3;
+}
+.theme-card canvas {
+    display: block;
+    width: 100%;
+    height: clamp(70px, 14vh, 118px);
+    image-rendering: pixelated;
+}
+.theme-card span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    border-top: 2px solid var(--line);
+    padding: 8px;
+}
+.theme-card:hover, .theme-card[aria-pressed=true] {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+.theme-card[aria-pressed=true] span {
+    background: var(--violet);
+    color: var(--ink);
+}
+@media (max-width: 520px) {
+    .theme-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .theme-card:nth-child(n) {
+        grid-column: span 1;
+        font-size: 14px;
+    }
+    .theme-card:last-child {
+        grid-column: span 2;
+    }
+    .theme-card canvas {
+        height: clamp(55px, 12vh, 100px);
+    }
+}
+
+/* The valley. Stained wood, bright brass corners and paper panels. */
+body[data-skin='farm'] {
+    --ink: #4c271c;
+    --line: #63351e;
+    --paper: #fff1c5;
+    --shade: #e5ad61;
+    --soft: #ffdd93;
+    --shadow: #8e461f;
+    --text: #795038;
+    --edge: #d79956;
+    --violet: #ffbd58;
+    --purple: #9a4a21;
+    --desk: #f3cd8e;
+    --pink: #ffbb69;
+    --mint: #c8db78;
+    --blue: #ffca79;
+    --yellow: #ffda7d;
+    --gold: #ffcf45;
+    --title-ink: #522715;
+    --wood: #d48542;
+    --grain: #9f552628;
+    background: repeating-linear-gradient(0deg, #863e211a 0 2px, transparent 2px 10px),
+        linear-gradient(var(--wood), #a35a32);
+}
+body.dark[data-skin='farm'] {
+    --ink: #ffecc6;
+    --paper: #4c332c;
+    --line: #301915;
+    --shade: #301c1c;
+    --soft: #624032;
+    --shadow: #341e1c;
+    --text: #f6cd9f;
+    --edge: #946044;
+    --violet: #985127;
+    --purple: #ffc682;
+    --desk: #342137;
+    --wood: #583128;
+    --grain: #34151136;
+    background-color: #301c19;
+    background-image: repeating-linear-gradient(0deg, #763e2929 0 2px, transparent 2px 10px);
+}
+[data-skin='farm'] :is(header, .bar) {
+    background-image: repeating-linear-gradient(0deg, transparent 0 7px, var(--grain) 7px 9px, transparent 9px 15px);
+    box-shadow: inset 0 3px #fff9c877, inset 0 -3px #9d501f42;
+}
+[data-skin='farm'] .window, [data-skin='farm'] dialog {
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--wood), 0 0 0 4px var(--line), 2px 6px 0 #48221668;
+}
+[data-skin='farm'] .bar {
+    padding-inline: 10px;
+}
+[data-skin='farm'] .bar .grip {
+    background: #ffdc60;
+    opacity: 1;
+    width: 11px;
+    height: 11px;
+    border: 2px solid #90481e;
+    box-shadow: inset 2px 2px #fff0ad, inset -2px -2px #e59833;
+    transform: rotate(45deg);
+}
+[data-skin='farm'] :is(#toolbox, .grid2) button, [data-skin='farm'] .raised:not(.gold) {
+    border-color: var(--purple);
+    box-shadow: inset 0 -3px var(--shade), inset 0 2px #fff7cc52;
+}
+[data-skin='farm'] :is(.gold, nav .active) {
+    color: #472710;
+    background-color: #ffcf5d;
+    box-shadow: inset 0 -4px #e69134, inset 0 3px #ffe79e, 0 2px var(--line);
+}
+[data-skin='farm'] .gold:hover:not(:disabled) {
+    background-color: #ffdf83;
+}
+[data-skin='farm'] .drop {
+    background-image: radial-gradient(var(--grain) 1px, transparent 1px);
+    background-size: 10px 10px;
+}
+[data-skin='farm'] .swatch.active i:after {
+    background: #62391e;
+}
+
+/* Block plains. Squared stone switches, recessed slots and a turf edge. */
+body[data-skin='blocks'] {
+    --ink: #233021;
+    --paper: #e2e3de;
+    --line: #202722;
+    --shadow: #17271c;
+    --soft: #c9cdc3;
+    --shade: #a3a69f;
+    --violet: #a9d868;
+    --purple: #487628;
+    --text: #44533d;
+    --edge: #8e9685;
+    --desk: #acd4ed;
+    --pink: #a4cd65;
+    --mint: #b5d28d;
+    --blue: #a4cd65;
+    --yellow: #e4ce8e;
+    --gold: #ffcf56;
+    --title-ink: #1e2c19;
+    --bevel: inset 3px 3px #ffffff99, inset -3px -3px #25251d55;
+    background-color: #635241;
+    background-image: linear-gradient(90deg,#422d2333 50%,transparent 50%),
+        conic-gradient(#98765a 25%, #775740 0 50%, #886443 0 75%, #6e523b 0);
+    background-size: 32px 24px, 20px 20px;
+}
+body.dark[data-skin='blocks'] {
+    --ink: #edf3dc;
+    --paper: #414640;
+    --line: #131513;
+    --shadow: #131715;
+    --soft: #565b54;
+    --shade: #2d332c;
+    --violet: #487328;
+    --purple: #b2df77;
+    --text: #d2dbcc;
+    --edge: #848b80;
+    --desk: #152542;
+    --bevel: inset 3px 3px #ffffff33, inset -3px -3px #05081655;
+    background-blend-mode: multiply;
+}
+[data-skin='blocks'] :is(.window, dialog, .switch, button, select, input, .swatch i, #currentColorDisplay i) {
+    border-radius: 0;
+}
+[data-skin='blocks'] :is(.bar, .raised, #skinBtn, #toolbox button, .grid2 button, nav .active, .switch button, #viewTools button.active) {
+    box-shadow: var(--bevel);
+}
+[data-skin='blocks'] header {
+    box-shadow: 0 4px #7fae46, 0 6px var(--line);
+    background-image: linear-gradient(90deg, #82897a10 25%, transparent 25% 75%, #6a776810 75%);
+    background-size: 32px 32px;
+}
+[data-skin='blocks'] .drop, [data-skin='blocks'] .swatch i {
+    border: 2px solid var(--line);
+    box-shadow: inset 3px 3px #1a1d2461, inset -3px -3px #ffffff70;
+}
+[data-skin='blocks'] .grip {
+    background: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0);
+    background-size: 8px 8px;
+    width: 16px;
+    height: 16px;
+}
+[data-skin='blocks'] .swatch.active i:after {
+    background: #18361e;
+}
+
+/* Seaside journal. Rounded stationery, paper ruling and a stitched binding. */
+body[data-skin='coast'] {
+    --ink: #1c4858;
+    --paper: #fffefa;
+    --line: #477884;
+    --shadow: #7fb9bd;
+    --soft: #e3f5f2;
+    --shade: #c3e3e3;
+    --violet: #91e0d8;
+    --purple: #08756e;
+    --text: #406975;
+    --edge: #a5cdcf;
+    --desk: #cfefef;
+    --pink: #f9ccc1;
+    --mint: #a6e4d9;
+    --blue: #b7e4f4;
+    --yellow: #ffdfb4;
+    --title-ink: #194b5b;
+    --gold: #ffb898;
+    font-family: ui-rounded, 'PingFang SC', system-ui, sans-serif;
+    background: repeating-linear-gradient(0deg, #73b1bf38 0 1px, transparent 1px 22px), var(--desk);
+}
+body.dark[data-skin='coast'] {
+    --ink: #daf6f3;
+    --paper: #193c4e;
+    --line: #112e3c;
+    --shadow: #0c2434;
+    --soft: #265364;
+    --shade: #102e3e;
+    --violet: #236b73;
+    --purple: #78eed6;
+    --text: #accfdf;
+    --edge: #46738a;
+    --desk: #102d3b;
+}
+[data-skin='coast'] :is(.window, dialog) {
+    border-radius: 15px;
+    box-shadow: 0 4px 0 var(--shadow);
+}
+[data-skin='coast'] :is(button, .switch, .swatch i, select, input, #currentColorDisplay i) {
+    border-radius: 8px;
+}
+[data-skin='coast'] :is(.bar, header) {
+    box-shadow: none;
+    border-bottom: 2px dashed var(--line);
+}
+[data-skin='coast'] :is(#toolbox button, .grid2 button, .raised, .switch button, nav button.active) {
+    box-shadow: none;
+}
+[data-skin='coast'] :is(#toolbox button, .grid2 button, .raised, input, select, .switch, .swatch i) {
+    border-width: 1px;
+}
+[data-skin='coast'] .switch button {
+    border-radius: 0;
+}
+[data-skin='coast'] .grip {
+    width: 32px;
+    transform: rotate(-8deg);
+    background: repeating-linear-gradient(120deg, #fff9 0 4px, #e57b5e 4px 8px);
+}
+[data-skin='coast'] .drop {
+    border-color: var(--edge);
+}
+[data-skin='coast'] .swatch.active i:after {
+    background: #126876;
+}
+
+/* Neon arcade. Backlit panels, diagonal cabinet stripes and a glowing marquee. */
+body[data-skin='arcade'] {
+    --ink: #2b195b;
+    --line: #211449;
+    --paper: #f1ecff;
+    --soft: #e1d6fb;
+    --shade: #b8a4ec;
+    --text: #51417b;
+    --violet: #6aefe3;
+    --purple: #8235b6;
+    --desk: #dcd3ff;
+    --edge: #ae99ea;
+    --shadow: #ab4ded;
+    --pink: #ff92cc;
+    --mint: #64f4dd;
+    --blue: #75deff;
+    --yellow: #ffdb6e;
+    --gold: #ff98cd;
+    --title-ink: #241648;
+    background: repeating-linear-gradient(0deg,#351655 0 2px,#281744 2px 4px);
+}
+body.dark[data-skin='arcade'] {
+    --ink: #fff6ff;
+    --line: #0a0821;
+    --paper: #211c40;
+    --soft: #342961;
+    --shade: #12102c;
+    --text: #c4b7fa;
+    --violet: #6240b4;
+    --purple: #63f7ed;
+    --desk: #121129;
+    --edge: #524774;
+    --shadow: #903de2;
+}
+[data-skin='arcade'] :is(.window,dialog) {
+    border-radius: 3px;
+    outline: 1px solid #cb85ff;
+    box-shadow: 0 0 10px #cd5bf79c, 3px 4px var(--shadow);
+}
+[data-skin='arcade'] header {
+    color: #fff;
+    background: #22173e;
+    border-bottom-color: #67efe8;
+    box-shadow: 0 2px #d95aff;
+}
+[data-skin='arcade'] header button:hover {
+    color: var(--ink);
+}
+[data-skin='arcade'] :is(#skinBtn, nav button.active) {
+    background: #5af0e1;
+    color: #251653;
+    box-shadow: 2px 2px #d35aff;
+}
+[data-skin='arcade'] h1 {
+    text-shadow: 2px 2px #b743e4;
+}
+[data-skin='arcade'] .gold {
+    box-shadow: inset 0 -3px #e255b6, 2px 2px var(--line);
+    color: #25134a;
+}
+[data-skin='arcade'] .grip {
+    width: 28px;
+    background: repeating-linear-gradient(-60deg,currentColor 0 4px, transparent 4px 7px);
+}
+[data-skin='arcade'] .swatch.active i:after {
+    background: #561ba8;
+}
+@media screen {
+    #workspace[data-mode='build'] #scenery {
+        opacity: .26;
+    }
+}
+@media print {
+    body[data-skin] {
+        background: white;
+    }
+}
