@@ -1,7 +1,7 @@
 /* Full 31k-glyph fallback for user-typed characters outside the embedded core UI subset in pixel-font.css. */
 @font-face {
     font-family: 'PixelFull';
-    src: url(assets/fusion.woff2) format('woff2');
+    src: url(assets/fusion.woff2?v=7616eb90) format('woff2');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;

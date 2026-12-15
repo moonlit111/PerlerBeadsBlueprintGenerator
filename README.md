@@ -83,5 +83,5 @@
 
 - 春日花谷（`sv-spring`）、鹈鹕海湾（`sv-beach`）、枫叶丰收（`sv-autumn`）、雪夜星村（`sv-winter`）、晶洞矿井（`sv-mines`）、姜岛火山（`sv-island`）。
 - 昼夜按钮会为每个主题切换独立的夜景氛围。
-- 自定义或替换背景图：将图片放入 `assets/themes/<skin-id>.webp`（支持 `.webp` / `.png` / `.jpg`），再运行 `node scripts/pack-themes.cjs` 打包进 `scenery-assets.js`，即可在离线 `file://` 模式下直接生效。
+- 自定义或替换背景图：将图片放入 `assets/themes/<skin-id>.webp`（支持 `.webp` / `.png` / `.jpg`），再运行 `node scripts/pack-themes.cjs` 打包进 `scenery-assets.js`；修改任何 CSS / JS / 资源后可运行 `node scripts/stamp-assets.cjs` 更新 `index.html` 与 `style.css` 的版本参数，避免浏览器因磁盘缓存加载旧版本。
 - 主题背景只位于工作区底层，导出 PNG、分板打印和色号统计均不包含它们。

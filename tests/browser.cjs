@@ -48,14 +48,18 @@ async function testAppearance(browser) {
     assert.ok(open.width >= 940 && open.height >= 700 && open.left <= 210 && open.right <= 235);
     const reference = await exportHash();
     const scenes = new Set();
+    const boards = new Set();
     const allSkins = ['sv-spring', 'sv-beach', 'sv-autumn', 'sv-winter', 'sv-mines', 'sv-island'];
     for (const name of allSkins) {
         await choose(name);
+        boards.add(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--board').trim()));
         await click('#themeToggle');
+        boards.add(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--board').trim()));
         scenes.add(await el('#scenery').evaluate((canvas) => canvas.toDataURL()));
         assert.ok(await el('#undoBtn').isDisabled());
     }
     assert.equal(scenes.size, 6);
+    assert.equal(boards.size, 12);
     assert.equal(await exportHash(), reference);
     // Verify cell fills never bleed across snapped grid seams at fractional zoom.
     const aligned = await page.evaluate(() => {
