@@ -120,3 +120,18 @@ test('bilinear edges reveal the original centers at fractional scale', () => {
     assert.ok(result.confidence >= 55);
     assert.deepEqual(result.candidates[0], { cols: 24, rows: 20, dx: step, dy: step, ox: 0, oy: 0 });
 });
+
+test('matching keeps the first allowed color on ties and the most frequent colors under a cap', () => {
+    const palette = [null, 1, 3, 5].map((r) => r && { rgb: { r, g: 0, b: 0 } });
+    const pixels = Int32Array.from([2, 2, 1, 3, 5, 5, -1], (n) => n << 16);
+    assert.deepEqual([...G.match(pixels, palette, [2, 1, 3])], [2, 2, 1, 2, 3, 3, 0]);
+    assert.deepEqual([...G.match(pixels, palette, [2, 1, 3], 2)], [2, 2, 2, 2, 3, 3, 0]);
+});
+
+test('offset sampling clips empty cells and preserves transparent regions', () => {
+    const data = Uint8ClampedArray.from([0, 0, 0, 0, 255, 0, 0, 255]);
+    const grid = { cols: 4, rows: 1, dx: 1, dy: 1, ox: -1, oy: 0 };
+    for (const method of ['average', 'center', 'dominant', 'chart']) {
+        assert.deepEqual([...G.sample({ data, width: 2, height: 1 }, grid, method)], [-1, -1, 0xff0000, -1]);
+    }
+});

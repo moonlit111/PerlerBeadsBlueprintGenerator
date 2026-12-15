@@ -64,6 +64,10 @@
               照片转图纸
             </button>
             <button id="blankBtn" class="raised" data-icon="plus" data-i18n="blank">空白画布</button>
+            <div class="row promptTools">
+              <button id="copyPromptBtn" class="raised full" data-icon="copy" data-i18n="copyPrompt"></button>
+              <button class="raised" data-icon="eye" data-i18n-title="previewPrompt" aria-haspopup="dialog"></button>
+            </div>
           </div>
         </section>
         <section class="window genOnly" id="genToolbar">
@@ -121,6 +125,11 @@
                 <button id="applyGridSettingsBtn" class="raised" data-i18n="btn_apply_grid">应用网格参数</button>
               </div>
             </details>
+            <button id="inspectDraft" class="raised" data-icon="scan" data-i18n="inspect"></button>
+            <label id="correctionLabel" hidden>
+              <span data-i18n="correctGrid"></span>
+              <input id="correctGrid" type="checkbox" />
+            </label>
           </div>
         </section>
         <section class="window buildOnly">
@@ -142,8 +151,17 @@
               <span data-i18n="row"></span>
               <input id="focusRow" type="number" min="0" value="0" />
             </label>
+            <div class="stepBox stack">
+              <strong id="colorProgress" role="status"></strong>
+              <div class="row">
+                <i class="dot" id="buildChip" hidden></i>
+                <select id="boardColor" data-i18n-title="boardColor"></select>
+              </div>
+              <button id="finishColor" class="raised gold" data-icon="check" data-i18n="finishColor"></button>
+              <button id="nextColor" class="raised" data-icon="right" data-i18n="nextColor"></button>
+            </div>
             <button id="complete" class="raised" data-i18n="done"></button>
-            <progress id="progress" max="1" value="0"></progress>
+            <progress id="progress" aria-labelledby="progressInfo" max="1" value="0"></progress>
             <span id="progressInfo"></span>
             <p data-i18n="buildHint"></p>
           </div>
@@ -168,7 +186,7 @@
         </div>
         <div id="canvasScroll">
           <canvas id="scenery" aria-hidden="true"></canvas>
-          <canvas id="mainCanvas" aria-label="拼豆图纸"></canvas>
+          <canvas id="mainCanvas" data-i18n-label="canvas"></canvas>
           <div id="viewLabel" hidden></div>
           <div id="confirmBar" hidden>
             <span id="selectHint"></span>
@@ -187,6 +205,12 @@
             <button id="cancelCropBtn" class="raised" data-i18n="btn_cancel"></button>
           </div>
         </div>
+        <div id="reviewBar" class="row" hidden>
+          <span id="reviewText" role="status"></span>
+          <button id="prevMark" data-icon="left" data-i18n-title="prevMark"></button>
+          <button id="nextMark" data-icon="right" data-i18n-title="nextMark"></button>
+          <button id="stopReview" data-icon="close" data-i18n-title="btn_cancel"></button>
+        </div>
         <div id="canvasInfo" class="row">
           <span class="row">
             <i data-icon="size"></i>
@@ -198,7 +222,7 @@
             <button id="zoomIn" data-icon="plus" data-i18n-title="plus"></button>
             <button id="fit" data-icon="fit" data-i18n-title="fit"></button>
           </span>
-          <span class="row" id="saved"></span>
+          <span class="row" id="saved" role="status"></span>
         </div>
       </main>
       <aside id="inspector">
@@ -238,15 +262,33 @@
             </label>
             <label>
               <span data-i18n="limit"></span>
-              <input title="0 = ∞" id="limit" type="number" min="0" max="291" value="0" />
+              <input title="0 = ∞" id="limit" type="number" min="0" value="0" />
             </label>
             <label>
               <span data-i18n="outer"></span>
               <input id="clean" type="checkbox" />
             </label>
-            <button id="selectColorsBtnTop" class="raised" data-icon="palette" data-i18n="btn_select_colors"></button>
+            <div class="switch">
+              <button data-strategy="rgb" data-i18n="rgb"></button>
+              <button data-strategy="perceptual" data-i18n="perceptual"></button>
+            </div>
+            <div class="grid2">
+              <button id="pinColors" data-i18n="pins"></button>
+              <button id="compareColors" data-i18n="compareColors"></button>
+              <button id="selectColorsBtnTop" data-i18n="btn_select_colors"></button>
+              <button id="draftSupplies" data-i18n="myCards"></button>
+            </div>
+            <label id="keepLocksLabel" hidden>
+              <span data-i18n="preserveLocks"></span>
+              <input id="keepLocks" type="checkbox" checked />
+            </label>
+            <p id="locksWarning" data-i18n="locksWarning" hidden></p>
+            <div class="row promptTools">
+              <button id="copyDraftPromptBtn" class="raised full" data-icon="copy" data-i18n="copyPrompt"></button>
+              <button class="raised" data-icon="eye" data-i18n-title="previewPrompt" aria-haspopup="dialog"></button>
+            </div>
             <button id="analyzeColorsBtn" class="raised" data-icon="eye" data-i18n="preview"></button>
-            <div id="draftInfo"></div>
+            <div id="draftInfo" role="status"></div>
             <button id="applyPixelGridBtn" class="raised gold" data-icon="pencil" data-i18n="btn_gen_and_edit"></button>
             <button id="cancelDraft" data-i18n="cancelDraft"></button>
           </div>
@@ -255,13 +297,7 @@
           <h2 class="bar blue">
             <i data-icon="palette"></i>
             <span data-i18n="palette"></span>
-            <select id="colorSystem" data-i18n-title="label_color_system">
-              <option>MARD</option>
-              <option>COCO</option>
-              <option>漫漫</option>
-              <option>盼盼</option>
-              <option>咪小窝</option>
-            </select>
+            <select id="colorSystem" data-i18n-title="label_color_system"></select>
           </h2>
           <div class="pad paletteBody">
             <div id="currentColorDisplay" class="row">
@@ -276,7 +312,7 @@
               <button data-tab="used" data-i18n="used"></button>
               <button data-tab="all" data-i18n="tab_all_colors"></button>
             </div>
-            <input id="search" type="search" placeholder="A1 / #FFDA45" hidden />
+            <input id="search" type="search" data-i18n-label="searchColor" placeholder="A1 / #FFDA45" hidden />
             <div id="paletteUsed"></div>
           </div>
         </section>
@@ -288,7 +324,7 @@
           </h2>
           <div id="numbers">
             <div>
-              <small data-i18n="total"></small>
+              <small id="totalLabel" data-i18n="total"></small>
               <strong id="beadCount"></strong>
             </div>
             <div>
@@ -299,6 +335,10 @@
               <small data-i18n="boards"></small>
               <strong id="boardCount"></strong>
             </div>
+          </div>
+          <div class="row materialsTools">
+            <button class="editOnly" id="inspectEdit" data-i18n="inspect"></button>
+            <button id="supplies" data-i18n="stockTitle"></button>
           </div>
         </section>
         <section class="window identifyOnly" id="identifyPanel">
@@ -314,10 +354,10 @@
       </aside>
     </div>
     <div id="mobileDock" class="row">
-      <button id="mobileToggle" data-icon="tools" data-i18n="box"></button>
+      <button id="mobileToggle" data-icon="tools" aria-controls="tools"><span></span></button>
       <button id="mobileUndo" data-icon="undo" data-i18n-title="tool_undo"></button>
       <button id="mobileRedo" data-icon="redo" data-i18n-title="tool_redo"></button>
-      <button id="mobilePalette" data-icon="palette" data-i18n="palette"></button>
+      <button id="mobilePalette" data-icon="palette" aria-controls="inspector"><span></span></button>
     </div>
     <div id="shade" hidden></div>
     <dialog id="modal" aria-labelledby="modalTitle">
@@ -334,12 +374,20 @@
     <script src="colors.js"></script>
     <script src="i18n.js"></script>
     <script src="grid.js"></script>
+    <script src="matching.js"></script>
+    <script src="inspection.js"></script>
+    <script src="project.js"></script>
+    <script src="generation.js"></script>
     <script src="art.js"></script>
     <script src="icons.js"></script>
     <script src="files.js"></script>
     <script src="render.js"></script>
     <script src="scenery-assets.js"></script>
     <script src="scenery.js"></script>
+    <script src="input.js"></script>
+    <script src="ui.js"></script>
+    <script src="supplies.js"></script>
+    <script src="review.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

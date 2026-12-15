@@ -2,21 +2,30 @@
 // and is redrawn only on layout or appearance changes, never on brush strokes.
 const StudioScenery = (() => {
     const loaded = new Map();
+    const scenes = new WeakMap();
     function asset(canvas, ctx, key, x, y, maxWidth, maxHeight, opacity = 1) {
         const src = typeof STUDIO_ASSETS !== 'undefined' ? STUDIO_ASSETS[key] : null;
         if (!src) return;
-        let image = loaded.get(key);
-        if (!image) {
-            image = new Image();
-            loaded.set(key, image);
+        if (!loaded.has(key)) {
+            const image = new Image();
+            const waiting = new Set();
+            loaded.set(key, { image, waiting });
             image.onload = () => {
-                const scene = canvas.__scene;
-                if (scene) paint(canvas, scene.skin, scene.night, scene.thumbnail);
+                for (const target of waiting) {
+                    const scene = scenes.get(target);
+                    if (scene && target.isConnected) paint(target, scene.skin, scene.night, scene.thumbnail);
+                }
+                waiting.clear();
             };
+            image.onerror = () => waiting.clear();
             image.src = src;
+        }
+        const { image, waiting } = loaded.get(key);
+        if (!image.complete) {
+            waiting.add(canvas);
             return;
         }
-        if (!image.complete || !image.naturalWidth) return;
+        if (!image.naturalWidth) return;
         const scale = Math.min(maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
         const width = image.naturalWidth * scale;
         const height = image.naturalHeight * scale;
@@ -27,7 +36,7 @@ const StudioScenery = (() => {
         ctx.restore();
     }
     function paint(canvas, skin, night, thumbnail = false) {
-        canvas.__scene = { skin, night, thumbnail };
+        scenes.set(canvas, { skin, night, thumbnail });
         const scale = thumbnail ? Math.max(1, canvas.clientHeight / 56) : Math.max(2, Math.min(4, Math.round(canvas.clientHeight / 240)));
         const w = Math.round(canvas.clientWidth / scale);
         const h = Math.round(canvas.clientHeight / scale);

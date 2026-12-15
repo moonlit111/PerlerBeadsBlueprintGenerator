@@ -1,6 +1,8 @@
 // Screen and print use the same cell, coordinate and palette conventions.
 const PatternView = (() => {
-    const { palette, code, ink, canvas, part, download } = BeadFiles;
+    const { palette, code, ink } = BeadColors;
+    const { canvas, validImage, download } = BeadFiles;
+    const { part } = BeadGrid;
     function draw(ctx, p, x, y, s, options) {
         const {
             grid,
@@ -23,8 +25,8 @@ const PatternView = (() => {
         ctx.fillRect(0, 0, width, height);
         const startX = Math.max(0, Math.floor(-x / s)),
             startY = Math.max(0, Math.floor(-y / s));
-        const endX = Math.min(w, Math.ceil((ctx.canvas.width - x) / s)),
-            endY = Math.min(h, Math.ceil((ctx.canvas.height - y) / s));
+        const endX = Math.min(w, Math.ceil(((options.viewportWidth ?? ctx.canvas.width) - x) / s)),
+            endY = Math.min(h, Math.ceil(((options.viewportHeight ?? ctx.canvas.height) - y) / s));
         const labels = codes && (print || s >= 14);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -96,6 +98,94 @@ const PatternView = (() => {
         ctx.restore();
     }
 
+    // The viewport is in CSS pixels. Only the backing buffer uses device pixels.
+    function screenView(ctx, p, view, { src, grid, box, build, focus, highlight, hover }) {
+        const screen = ctx.canvas;
+        const raw = !!src && view.original;
+        if (!raw && !p.cells) return null;
+        const clamp = (value, range) => Math.min(range, Math.max(-range, value));
+        const width = screen.clientWidth,
+            height = screen.clientHeight;
+        if (!width || !height) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (screen.width !== Math.round(width * dpr) || screen.height !== Math.round(height * dpr)) {
+            screen.width = Math.round(width * dpr);
+            screen.height = Math.round(height * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        const w = raw ? src.width : p.w,
+            h = raw ? src.height : p.h;
+        const margin = build ? 36 : Math.min(30, width * 0.05, height * 0.055);
+        const s = Math.max(0.001, Math.min((width - 2 * margin) / w, (height - 2 * margin) / h)) * view.zoom;
+        view.x = clamp(view.x, (s * w + width) * 0.47);
+        view.y = clamp(view.y, (s * h + height) * 0.47);
+        const x = (width - w * s) / 2 + view.x,
+            y = (height - h * s) / 2 + view.y;
+
+        const css = getComputedStyle(document.body);
+        const line = css.getPropertyValue('--ink'),
+            paper = css.getPropertyValue('--board');
+        ctx.fillStyle = '#48316d3b';
+        ctx.fillRect(x + 4, y + 5, w * s, h * s);
+        if (raw) {
+            ctx.fillStyle = paper;
+            ctx.fillRect(x, y, w * s, h * s);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(src, x, y, w * s, h * s);
+            const g = grid;
+            if (g && view.grid) {
+                ctx.save();
+                ctx.translate(x + g.ox * s, y + g.oy * s);
+                ctx.beginPath();
+                if (g.dx * s >= 3)
+                    for (let i = 0; i <= g.cols; i++) {
+                        ctx.moveTo(i * g.dx * s, 0);
+                        ctx.lineTo(i * g.dx * s, g.rows * g.dy * s);
+                    }
+                if (g.dy * s >= 3)
+                    for (let i = 0; i <= g.rows; i++) {
+                        ctx.moveTo(0, i * g.dy * s);
+                        ctx.lineTo(g.cols * g.dx * s, i * g.dy * s);
+                    }
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = 'rgba(41,19,70,.48)';
+                ctx.stroke();
+                ctx.setLineDash([3, 4]);
+                ctx.strokeStyle = '#ffffff96';
+                ctx.stroke();
+                ctx.restore();
+            }
+            if (box) {
+                const b = box;
+                ctx.fillStyle = '#9672ff50';
+                ctx.strokeStyle = '#ff5f31';
+                ctx.lineWidth = 2;
+                ctx.fillRect(x + b.x * s, y + b.y * s, b.w * s, b.h * s);
+                ctx.strokeRect(x + b.x * s, y + b.y * s, b.w * s, b.h * s);
+            }
+        } else {
+            draw(ctx, p, x, y, s, {
+                paper,
+                line,
+                viewportWidth: width,
+                viewportHeight: height,
+                grid: view.grid,
+                beads: view.beads,
+                codes: view.codes || build,
+                coords: build,
+                focus: build ? focus : 0,
+                highlight: build ? highlight : 0,
+            });
+            if (hover >= 0) {
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#a650fa';
+                ctx.strokeRect(x + (hover % w) * s, y + Math.floor(hover / w) * s, s, s);
+            }
+        }
+        return { x, y, w, h, s, raw };
+    }
+
     function renderExport(p, opts) {
         const list = opts.stats ? BeadGrid.stats(p.cells) : [];
         const total = list.reduce((a, [, n]) => a + n, 0);
@@ -109,7 +199,7 @@ const PatternView = (() => {
             w = Math.max(720, p.w * s + margin * 2);
             cols = Math.max(1, Math.floor((w - 44) / 165));
             h = p.h * s + margin + 90 + Math.ceil(list.length / cols) * 36;
-            if (w <= 8192 && h <= 8192 && w * h <= 16000000) break;
+            if (validImage(w, h)) break;
         }
         if (s < 2 || (opts.codes && s < 12)) throw Error('usePrint');
         const out = canvas(w, h),
@@ -178,11 +268,11 @@ const PatternView = (() => {
             container.append(s);
             return s;
         }
-        pages.forEach((rect) => {
+        pages.forEach((rect, index) => {
             const piece = part(p, rect);
             const s = page(
                 '#' +
-                    (boards.indexOf(rect) + 1) +
+                    ((only ?? index) + 1) +
                     ' / ' +
                     boards.length +
                     '    X ' +
@@ -227,5 +317,5 @@ const PatternView = (() => {
         }
         window.print();
     }
-    return { draw, png, printBoards, renderExport };
+    return { draw, screenView, png, printBoards, renderExport };
 })();

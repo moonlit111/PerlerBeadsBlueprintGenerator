@@ -78,6 +78,7 @@ body.dark {
     filter: hue-rotate(22deg) brightness(0.63);
 }
 button,
+textarea,
 input,
 select {
     font: inherit;
@@ -391,15 +392,21 @@ aside > .window {
     gap: 9px;
     padding-block: 12px;
 }
+.promptTools {
+    flex-shrink: 0;
+    align-items: stretch;
+    gap: 6px;
+}
+.promptTools button:last-child {
+    flex: none;
+    width: 36px;
+}
 #gridBox input {
     width: 58px;
 }
 #confirmBar {
     flex-wrap: wrap;
     justify-content: center;
-}
-#paletteUsed {
-    row-gap: 9px;
 }
 #paletteUsed .swatch i {
     aspect-ratio: 1.55;
@@ -835,6 +842,42 @@ dialog::backdrop,
 #content input[type='text'] {
     width: 100%;
 }
+#modal:has(#promptText) {
+    width: min(92%, 570px);
+}
+#promptText {
+    width: 100%;
+    height: clamp(142px, 35dvh, 350px);
+    resize: vertical;
+    padding: 10px;
+    font: 14px/1.6 system-ui, sans-serif;
+    box-shadow: inset 0 2px var(--shade);
+}
+#content label:has(#promptInput) {
+    flex-direction: column;
+    align-items: start;
+}
+.promptPalette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    font-size: 14px;
+}
+.promptPalette span {
+    margin-right: 5px;
+}
+@media (max-width: 560px) {
+    .promptPalette span {
+        width: 100%;
+    }
+}
+.promptPalette i {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+}
 #dialogActions {
     flex-wrap: wrap;
     justify-content: end;
@@ -850,9 +893,6 @@ dialog::backdrop,
 }
 #colorSelectList .swatch:not(.active) {
     opacity: 0.38;
-}
-#colorSelectList details {
-    grid-column: 1/-1;
 }
 .material strong {
     margin-left: auto;
@@ -1129,6 +1169,43 @@ body.focus main {
         font-size: 0;
     }
 }
+#paletteUsed p,
+#colorSelectList > .row {
+    grid-column: 1/-1;
+}
+#colorSelectList > .row {
+    margin-top: 9px;
+    flex-wrap: wrap;
+}
+#colorSelectList > .row button {
+    font-size: 14px;
+    min-height: 28px;
+}
+#content > .row {
+    flex-wrap: wrap;
+}
+#modal #toast {
+    bottom: 12vh;
+    max-width: 85%;
+    width: max-content;
+}
+#viewLabel {
+    max-width: 90%;
+    text-align: center;
+}
+#similarColorsList button {
+    padding-inline: 3px;
+    gap: 4px;
+    font-size: 12px;
+}
+#colorMethod {
+    max-width: 60%;
+}
+@media (max-width: 930px) {
+    #workspace:not([data-mode='editing']) ~ #mobileDock :is(#mobileUndo, #mobileRedo) {
+        display: none;
+    }
+}
 @media print {
     body {
         background: white;
@@ -1148,10 +1225,6 @@ body.focus main {
         break-after: page;
         break-inside: avoid;
     }
-    #print img {
-        max-width: 100%;
-        max-height: 238mm;
-    }
     #print p {
         color: black;
         font: 13px monospace;
@@ -1161,59 +1234,6 @@ body.focus main {
         size: A4 portrait;
         margin: 12mm;
     }
-}
-#paletteUsed p,
-#colorSelectList > .row {
-    grid-column: 1/-1;
-}
-#colorSelectList > .row {
-    margin-top: 9px;
-    flex-wrap: wrap;
-}
-#colorSelectList > .row button {
-    font-size: 14px;
-    min-height: 28px;
-}
-#content > .row {
-    flex-wrap: wrap;
-}
-#toast {
-    position: fixed;
-}
-#modal #toast {
-    bottom: 12vh;
-    max-width: 85%;
-    width: max-content;
-}
-#viewLabel {
-    max-width: 90%;
-    text-align: center;
-}
-#similarColorsList button {
-    padding-inline: 3px;
-    gap: 4px;
-    font-size: 12px;
-}
-#colorMethod {
-    max-width: 60%;
-}
-#tools,
-#inspector {
-    padding: 4px 5px 7px 4px;
-    margin: -4px -5px -7px -4px;
-    overflow: auto;
-}
-@media (max-width: 930px) {
-    #tools,
-    #inspector {
-        padding: 14px 16px 22px;
-        margin: 0;
-    }
-    #workspace:not([data-mode='editing']) ~ #mobileDock :is(#mobileUndo, #mobileRedo) {
-        display: none;
-    }
-}
-@media print {
     #print canvas {
         display: block;
         max-height: 220mm;
@@ -1243,6 +1263,12 @@ body.focus main {
 
 /* Desktop panels may be closed independently without leaving an empty grid track. */
 @media (min-width: 931px) {
+    #tools,
+    #inspector {
+        padding: 4px 5px 7px 4px;
+        margin: -4px -5px -7px -4px;
+        overflow: auto;
+    }
     #workspace.hideLeft #tools,
     #workspace.hideRight #inspector {
         display: none;
@@ -1283,6 +1309,13 @@ body.focus main {
     }
     aside .raised {
         min-height: 35px;
+    }
+    .promptTools .full {
+        font-size: 14px;
+        padding-inline: 1px;
+    }
+    .promptTools .full .ico {
+        display: none;
     }
     #toolbox, .grid2, .history {
         gap: 6px;
@@ -1556,5 +1589,147 @@ body.focus #viewTools [aria-controls] {
 @media (min-width: 1181px) and (max-width: 1279px) {
     html:lang(ja) #skinName {
         display: none;
+    }
+}
+
+/* Palette comparison, review markers and per-board steps. */
+.materialsTools {
+    padding: 0 10px 10px;
+    gap: 6px;
+}
+.materialsTools button {
+    flex: 1;
+    font-size: 14px;
+    padding-inline: 3px;
+}
+#workspace .buildOnly, #gridSettingsSection, #genToolbar {
+    max-height: 100%;
+}
+#workspace .buildOnly .stack > *, .genOnly .stack > * {
+    flex-shrink: 0;
+}
+#workspace .stepBox {
+    gap: 7px;
+    background: var(--soft);
+    border: 1px solid var(--edge);
+    padding: 10px;
+    border-radius: 5px;
+    overflow: visible;
+}
+#boardColor, #reviewText {
+    flex: 1;
+    min-width: 0;
+}
+#colorProgress, #locksWarning, #reviewBar, .cards, .stockGrid {
+    font-size: 14px;
+}
+#paletteUsed .finished i::before {
+    content: '✓';
+    position: absolute;
+    background: #075a45;
+    color: white;
+    bottom: 0;
+    right: 0;
+    padding: 1px 3px;
+    border-radius: 3px 0 0;
+}
+#reviewBar {
+    flex: none;
+    padding: 6px 10px;
+    background: var(--soft);
+    border-top: 2px solid var(--line);
+}
+#reviewBar button {
+    padding: 4px;
+    width: 34px;
+    flex-shrink: 0;
+}
+.comparePair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+#modal:has(.comparePair, .stockGrid) {
+    width: min(94%, 620px);
+}
+.compareCard {
+    flex-direction: column;
+    line-height: 1.45;
+    font-size: 14px;
+    padding: 10px 5px;
+}
+.compareCard canvas {
+    width: 100%;
+    height: clamp(105px, 32vw, 220px);
+    object-fit: contain;
+    image-rendering: pixelated;
+    background: repeating-conic-gradient(#fff 0 25%, #e6e5ef 0 50%) 50% / 16px 16px;
+    border-radius: 3px;
+}
+.cards {
+    padding: 10px;
+    border-radius: 5px;
+    background: var(--soft);
+}
+.cards summary {
+    cursor: pointer;
+    font-size: 16px;
+}
+.cards .row, .cards p {
+    margin-top: 9px;
+}
+.cards .row span, #cardName {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+.cards .row button {
+    flex: none;
+}
+.stockGrid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr minmax(76px, 1.5fr) 1fr 1fr;
+    align-items: center;
+    gap: 7px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.stockGrid strong {
+    position: sticky;
+    top: -1px;
+    background: var(--paper);
+    padding-block: 6px;
+}
+.stockGrid input[type=number] {
+    width: 100%;
+    padding-inline: 3px;
+}
+.stockGrid .short {
+    background: var(--yellow);
+    color: var(--title-ink);
+    border-radius: 4px;
+}
+.stockCode {
+    overflow-wrap: anywhere;
+    justify-content: flex-start;
+    text-align: left;
+}
+.stockGrid + p + textarea {
+    height: 110px;
+}
+@media (max-width: 500px) {
+    #modal:has(.stockGrid, .comparePair) #content {
+        padding: 10px;
+    }
+    .stockGrid {
+        grid-template-columns: 1.5fr 1fr minmax(60px, 1.4fr) 1fr 1fr;
+        gap: 5px 2px;
+        font-size: 12px;
+    }
+    .stockCode .dot {
+        width: 14px;
+        height: 14px;
+    }
+    .cards .row button {
+        padding-inline: 4px;
     }
 }

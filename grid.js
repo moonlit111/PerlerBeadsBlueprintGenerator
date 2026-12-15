@@ -198,6 +198,7 @@ const BeadGrid = (() => {
                     firstY = Math.max(0, Math.floor(top + dy * inset));
                 const endX = Math.min(width, Math.ceil(left + dx * (1 - inset))),
                     endY = Math.min(height, Math.ceil(top + dy * (1 - inset)));
+                if (firstX >= endX || firstY >= endY) continue;
                 const step = Math.max(1, Math.floor(Math.sqrt((endX - firstX) * (endY - firstY)) / 32));
                 let red = 0,
                     green = 0,
@@ -253,36 +254,47 @@ const BeadGrid = (() => {
     }
 
     // Index 0 is empty. Palette indices stay stable across brands and export.
-    function match(pixels, palette, allowed, maxColors = 0) {
-        const cache = new Map(),
-            result = new Uint16Array(pixels.length);
+    function match(pixels, palette, allowed, maxColors = 0, pins = []) {
+        const result = new Uint16Array(pixels.length);
         function mapColors(ids) {
-            cache.clear();
-            pixels.forEach((pixel, i) => {
-                if (pixel < 0) return;
-                if (cache.has(pixel)) {
-                    result[i] = cache.get(pixel);
-                    return;
-                }
-                const r = pixel >> 16,
-                    g = (pixel >> 8) & 255,
-                    b = pixel & 255;
-                let best = Infinity;
-                for (const id of ids) {
-                    const c = palette[id].rgb;
-                    const d = (c.r - r) ** 2 + (c.g - g) ** 2 + (c.b - b) ** 2;
-                    if (d < best) {
-                        best = d;
-                        result[i] = id;
-                    }
-                    if (d === 0) break;
-                }
-                cache.set(pixel, result[i]);
+            // Keep the inner loop contiguous and preserve palette order for equal distances.
+            const rgb = new Uint8Array(ids.length * 3);
+            ids.forEach((id, i) => {
+                const { r, g, b } = palette[id].rgb;
+                rgb.set([r, g, b], i * 3);
             });
+            const cache = new Map();
+            for (let i = 0; i < pixels.length; i++) {
+                const pixel = pixels[i];
+                if (pixel < 0) continue;
+                const cached = cache.get(pixel);
+                if (cached !== undefined) {
+                    result[i] = cached;
+                    continue;
+                }
+                const r = pixel >> 16, g = (pixel >> 8) & 255, b = pixel & 255;
+                let best = Infinity, winner = 0;
+                for (let j = 0; j < rgb.length; j += 3) {
+                    const dr = rgb[j] - r, dg = rgb[j + 1] - g, db = rgb[j + 2] - b;
+                    const distance = dr * dr + dg * dg + db * db;
+                    if (distance < best) {
+                        best = distance;
+                        winner = ids[j / 3];
+                        if (!best) break;
+                    }
+                }
+                result[i] = winner;
+                cache.set(pixel, winner);
+            }
         }
-        mapColors(allowed);
-        const ranked = stats(result);
-        if (maxColors > 0 && ranked.length > maxColors) mapColors(ranked.slice(0, maxColors).map(([id]) => id));
+        const fixed = new Set(pins);
+        if ((maxColors && fixed.size > maxColors) || pins.some((id) => !allowed.includes(id)))
+            throw Error('invalidPins');
+        mapColors(fixed.size ? [...fixed, ...allowed.filter((id) => !fixed.has(id))] : allowed);
+        if (maxColors > 0 && maxColors < allowed.length) {
+            const ranked = stats(result).map(([id]) => id).filter((id) => !fixed.has(id));
+            if (ranked.length + fixed.size > maxColors) mapColors([...fixed, ...ranked.slice(0, maxColors - fixed.size)]);
+        }
         return result;
     }
 
@@ -374,6 +386,16 @@ const BeadGrid = (() => {
         return parts;
     }
 
-    return { valid, detect, sample, resize, match, stats, flood, clearBorder, merge, line, boards };
+    // A read-only view for rendering and statistics. Its coordinates are global.
+    function part({ name, brand, w: stride, cells }, { x, y, w, h }) {
+        const region = new Uint16Array(w * h);
+        for (let j = 0; j < h; j++) {
+            const start = (j + y) * stride + x;
+            region.set(cells.subarray(start, start + w), j * w);
+        }
+        return { name, brand, x, y, w, h, cells: region };
+    }
+
+    return { valid, detect, sample, resize, match, stats, flood, clearBorder, merge, line, boards, part };
 })();
 if (typeof module !== 'undefined') module.exports = BeadGrid;

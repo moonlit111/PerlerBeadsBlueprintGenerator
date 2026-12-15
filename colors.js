@@ -1,333 +1,338 @@
-// Mard221 拼豆色表数据
-const mard221Colors = {
-    A: [
-      { id: 'A1', hex: '#FAF4C8', rgb: { r: 250, g: 244, b: 200 } },
-      { id: 'A2', hex: '#FFFFD5', rgb: { r: 255, g: 255, b: 213 } },
-      { id: 'A3', hex: '#FEFF8B', rgb: { r: 254, g: 255, b: 139 } },
-      { id: 'A4', hex: '#FBED56', rgb: { r: 251, g: 237, b: 86 } },
-      { id: 'A5', hex: '#F4D738', rgb: { r: 244, g: 215, b: 56 } },
-      { id: 'A6', hex: '#FEAC4C', rgb: { r: 254, g: 172, b: 76 } },
-      { id: 'A7', hex: '#FE8B4C', rgb: { r: 254, g: 139, b: 76 } },
-      { id: 'A8', hex: '#FFDA45', rgb: { r: 255, g: 218, b: 69 } },
-      { id: 'A9', hex: '#FF995B', rgb: { r: 255, g: 153, b: 91 } },
-      { id: 'A10', hex: '#F77C31', rgb: { r: 247, g: 124, b: 49 } },
-      { id: 'A11', hex: '#FFDD99', rgb: { r: 255, g: 221, b: 153 } },
-      { id: 'A12', hex: '#FE9F72', rgb: { r: 254, g: 159, b: 114 } },
-      { id: 'A13', hex: '#FFC365', rgb: { r: 255, g: 195, b: 101 } },
-      { id: 'A14', hex: '#FD543D', rgb: { r: 253, g: 84, b: 61 } },
-      { id: 'A15', hex: '#FFF365', rgb: { r: 255, g: 243, b: 101 } },
-      { id: 'A16', hex: '#FFFF9F', rgb: { r: 255, g: 255, b: 159 } },
-      { id: 'A17', hex: '#FFE36E', rgb: { r: 255, g: 227, b: 110 } },
-      { id: 'A18', hex: '#FEBE7D', rgb: { r: 254, g: 190, b: 125 } },
-      { id: 'A19', hex: '#FD7C72', rgb: { r: 253, g: 124, b: 114 } },
-      { id: 'A20', hex: '#FFD568', rgb: { r: 255, g: 213, b: 104 } },
-      { id: 'A21', hex: '#FFE395', rgb: { r: 255, g: 227, b: 149 } },
-      { id: 'A22', hex: '#F4F57D', rgb: { r: 244, g: 245, b: 125 } },
-      { id: 'A23', hex: '#E6C9B7', rgb: { r: 230, g: 201, b: 183 } },
-      { id: 'A24', hex: '#F7F8A2', rgb: { r: 247, g: 248, b: 162 } },
-      { id: 'A25', hex: '#FFD67D', rgb: { r: 255, g: 214, b: 125 } },
-      { id: 'A26', hex: '#FFC830', rgb: { r: 255, g: 200, b: 48 } }
-    ],
-    B: [
-      { id: 'B1', hex: '#E6EE31', rgb: { r: 230, g: 238, b: 49 } },
-      { id: 'B2', hex: '#63F347', rgb: { r: 99, g: 243, b: 71 } },
-      { id: 'B3', hex: '#9EF780', rgb: { r: 158, g: 247, b: 128 } },
-      { id: 'B4', hex: '#5DE035', rgb: { r: 93, g: 224, b: 53 } },
-      { id: 'B5', hex: '#35E352', rgb: { r: 53, g: 227, b: 82 } },
-      { id: 'B6', hex: '#65E2A6', rgb: { r: 101, g: 226, b: 166 } },
-      { id: 'B7', hex: '#3DAF80', rgb: { r: 61, g: 175, b: 128 } },
-      { id: 'B8', hex: '#1C9C4F', rgb: { r: 28, g: 156, b: 79 } },
-      { id: 'B9', hex: '#27523A', rgb: { r: 39, g: 82, b: 58 } },
-      { id: 'B10', hex: '#95D3C2', rgb: { r: 149, g: 211, b: 194 } },
-      { id: 'B11', hex: '#5D722A', rgb: { r: 93, g: 114, b: 42 } },
-      { id: 'B12', hex: '#166F41', rgb: { r: 22, g: 111, b: 65 } },
-      { id: 'B13', hex: '#CAEB7B', rgb: { r: 202, g: 235, b: 123 } },
-      { id: 'B14', hex: '#ADE946', rgb: { r: 173, g: 233, b: 70 } },
-      { id: 'B15', hex: '#2E5132', rgb: { r: 46, g: 81, b: 50 } },
-      { id: 'B16', hex: '#C5ED9C', rgb: { r: 197, g: 237, b: 156 } },
-      { id: 'B17', hex: '#9BB13A', rgb: { r: 155, g: 177, b: 58 } },
-      { id: 'B18', hex: '#E6EE49', rgb: { r: 230, g: 238, b: 73 } },
-      { id: 'B19', hex: '#24B88C', rgb: { r: 36, g: 184, b: 140 } },
-      { id: 'B20', hex: '#C2F0CC', rgb: { r: 194, g: 240, b: 204 } },
-      { id: 'B21', hex: '#156A6B', rgb: { r: 21, g: 106, b: 107 } },
-      { id: 'B22', hex: '#0B3C43', rgb: { r: 11, g: 60, b: 67 } },
-      { id: 'B23', hex: '#303A21', rgb: { r: 48, g: 58, b: 33 } },
-      { id: 'B24', hex: '#EEFCA5', rgb: { r: 238, g: 252, b: 165 } },
-      { id: 'B25', hex: '#4E846D', rgb: { r: 78, g: 132, b: 109 } },
-      { id: 'B26', hex: '#8D7A35', rgb: { r: 141, g: 122, b: 53 } },
-      { id: 'B27', hex: '#CCE1AF', rgb: { r: 204, g: 225, b: 175 } },
-      { id: 'B28', hex: '#9EE5B9', rgb: { r: 158, g: 229, b: 185 } },
-      { id: 'B29', hex: '#C5E254', rgb: { r: 197, g: 226, b: 84 } },
-      { id: 'B30', hex: '#E2FCB1', rgb: { r: 226, g: 252, b: 177 } },
-      { id: 'B31', hex: '#B0E792', rgb: { r: 176, g: 231, b: 146 } },
-      { id: 'B32', hex: '#9CAB5A', rgb: { r: 156, g: 171, b: 90 } }
-    ],
-    C: [
-      { id: 'C1', hex: '#E8FFE7', rgb: { r: 232, g: 255, b: 231 } },
-      { id: 'C2', hex: '#A9F9FC', rgb: { r: 169, g: 249, b: 252 } },
-      { id: 'C3', hex: '#A0E2FB', rgb: { r: 160, g: 226, b: 251 } },
-      { id: 'C4', hex: '#41CCFF', rgb: { r: 65, g: 204, b: 255 } },
-      { id: 'C5', hex: '#01ACEB', rgb: { r: 1, g: 172, b: 235 } },
-      { id: 'C6', hex: '#50AAF0', rgb: { r: 80, g: 170, b: 240 } },
-      { id: 'C7', hex: '#3677D2', rgb: { r: 54, g: 119, b: 210 } },
-      { id: 'C8', hex: '#0F54C0', rgb: { r: 15, g: 84, b: 192 } },
-      { id: 'C9', hex: '#324BCA', rgb: { r: 50, g: 75, b: 202 } },
-      { id: 'C10', hex: '#3EBCE2', rgb: { r: 62, g: 188, b: 226 } },
-      { id: 'C11', hex: '#28DDDE', rgb: { r: 40, g: 221, b: 222 } },
-      { id: 'C12', hex: '#1C334D', rgb: { r: 28, g: 51, b: 77 } },
-      { id: 'C13', hex: '#CDE8FF', rgb: { r: 205, g: 232, b: 255 } },
-      { id: 'C14', hex: '#D5FDFF', rgb: { r: 213, g: 253, b: 255 } },
-      { id: 'C15', hex: '#22C4C6', rgb: { r: 34, g: 196, b: 198 } },
-      { id: 'C16', hex: '#1557A8', rgb: { r: 21, g: 87, b: 168 } },
-      { id: 'C17', hex: '#04D1F6', rgb: { r: 4, g: 209, b: 246 } },
-      { id: 'C18', hex: '#1D3344', rgb: { r: 29, g: 51, b: 68 } },
-      { id: 'C19', hex: '#1887A2', rgb: { r: 24, g: 135, b: 162 } },
-      { id: 'C20', hex: '#176DAF', rgb: { r: 23, g: 109, b: 175 } },
-      { id: 'C21', hex: '#BEDDFF', rgb: { r: 190, g: 221, b: 255 } },
-      { id: 'C22', hex: '#67B4BE', rgb: { r: 103, g: 180, b: 190 } },
-      { id: 'C23', hex: '#C8E2FF', rgb: { r: 200, g: 226, b: 255 } },
-      { id: 'C24', hex: '#7CC4FF', rgb: { r: 124, g: 196, b: 255 } },
-      { id: 'C25', hex: '#A9E5E5', rgb: { r: 169, g: 229, b: 229 } },
-      { id: 'C26', hex: '#3CAED8', rgb: { r: 60, g: 174, b: 216 } },
-      { id: 'C27', hex: '#D3DFFA', rgb: { r: 211, g: 223, b: 250 } },
-      { id: 'C28', hex: '#BBCFED', rgb: { r: 187, g: 207, b: 237 } },
-      { id: 'C29', hex: '#34488E', rgb: { r: 52, g: 72, b: 142 } }
-    ],
-    D: [
-      { id: 'D1', hex: '#AEB4F2', rgb: { r: 174, g: 180, b: 242 } },
-      { id: 'D2', hex: '#858EDD', rgb: { r: 133, g: 142, b: 221 } },
-      { id: 'D3', hex: '#2F54AF', rgb: { r: 47, g: 84, b: 175 } },
-      { id: 'D4', hex: '#182A84', rgb: { r: 24, g: 42, b: 132 } },
-      { id: 'D5', hex: '#B843C5', rgb: { r: 184, g: 67, b: 197 } },
-      { id: 'D6', hex: '#AC7BDE', rgb: { r: 172, g: 123, b: 222 } },
-      { id: 'D7', hex: '#8854B3', rgb: { r: 136, g: 84, b: 179 } },
-      { id: 'D8', hex: '#E2D3FF', rgb: { r: 226, g: 211, b: 255 } },
-      { id: 'D9', hex: '#D5B9F8', rgb: { r: 213, g: 185, b: 248 } },
-      { id: 'D10', hex: '#361B51', rgb: { r: 54, g: 27, b: 81 } },
-      { id: 'D11', hex: '#B9BAE1', rgb: { r: 185, g: 186, b: 225 } },
-      { id: 'D12', hex: '#DE9AD4', rgb: { r: 222, g: 154, b: 212 } },
-      { id: 'D13', hex: '#B90095', rgb: { r: 185, g: 0, b: 149 } },
-      { id: 'D14', hex: '#8B279B', rgb: { r: 139, g: 39, b: 155 } },
-      { id: 'D15', hex: '#2F1F90', rgb: { r: 47, g: 31, b: 144 } },
-      { id: 'D16', hex: '#E3E1EE', rgb: { r: 227, g: 225, b: 238 } },
-      { id: 'D17', hex: '#C4D4F6', rgb: { r: 196, g: 212, b: 246 } },
-      { id: 'D18', hex: '#A45EC7', rgb: { r: 164, g: 94, b: 199 } },
-      { id: 'D19', hex: '#D8C3D7', rgb: { r: 216, g: 195, b: 215 } },
-      { id: 'D20', hex: '#9C32B2', rgb: { r: 156, g: 50, b: 178 } },
-      { id: 'D21', hex: '#9A009B', rgb: { r: 154, g: 0, b: 155 } },
-      { id: 'D22', hex: '#333A95', rgb: { r: 51, g: 58, b: 149 } },
-      { id: 'D23', hex: '#EBDAFC', rgb: { r: 235, g: 218, b: 252 } },
-      { id: 'D24', hex: '#7786E5', rgb: { r: 119, g: 134, b: 229 } },
-      { id: 'D25', hex: '#494FC7', rgb: { r: 73, g: 79, b: 199 } },
-      { id: 'D26', hex: '#DFC2F8', rgb: { r: 223, g: 194, b: 248 } }
-    ],
-    E: [
-      { id: 'E1', hex: '#FDD3CC', rgb: { r: 253, g: 211, b: 204 } },
-      { id: 'E2', hex: '#FEC0DF', rgb: { r: 254, g: 192, b: 223 } },
-      { id: 'E3', hex: '#FFB7E7', rgb: { r: 255, g: 183, b: 231 } },
-      { id: 'E4', hex: '#E8649E', rgb: { r: 232, g: 100, b: 158 } },
-      { id: 'E5', hex: '#F551A2', rgb: { r: 245, g: 81, b: 162 } },
-      { id: 'E6', hex: '#F13D74', rgb: { r: 241, g: 61, b: 116 } },
-      { id: 'E7', hex: '#C63478', rgb: { r: 198, g: 52, b: 120 } },
-      { id: 'E8', hex: '#FFDBE9', rgb: { r: 255, g: 219, b: 233 } },
-      { id: 'E9', hex: '#E970CC', rgb: { r: 233, g: 112, b: 204 } },
-      { id: 'E10', hex: '#D33793', rgb: { r: 211, g: 55, b: 147 } },
-      { id: 'E11', hex: '#FCDDD2', rgb: { r: 252, g: 221, b: 210 } },
-      { id: 'E12', hex: '#F78FC3', rgb: { r: 247, g: 143, b: 195 } },
-      { id: 'E13', hex: '#B5006D', rgb: { r: 181, g: 0, b: 109 } },
-      { id: 'E14', hex: '#FFD1BA', rgb: { r: 255, g: 209, b: 186 } },
-      { id: 'E15', hex: '#F8C7C9', rgb: { r: 248, g: 199, b: 201 } },
-      { id: 'E16', hex: '#FFF3EB', rgb: { r: 255, g: 243, b: 235 } },
-      { id: 'E17', hex: '#FFE2EA', rgb: { r: 255, g: 226, b: 234 } },
-      { id: 'E18', hex: '#FFC7DB', rgb: { r: 255, g: 199, b: 219 } },
-      { id: 'E19', hex: '#FEBAD5', rgb: { r: 254, g: 186, b: 213 } },
-      { id: 'E20', hex: '#D8C7D1', rgb: { r: 216, g: 199, b: 209 } },
-      { id: 'E21', hex: '#BD9DA1', rgb: { r: 189, g: 157, b: 161 } },
-      { id: 'E22', hex: '#B785A1', rgb: { r: 183, g: 133, b: 161 } },
-      { id: 'E23', hex: '#937A8D', rgb: { r: 147, g: 122, b: 141 } },
-      { id: 'E24', hex: '#E1BCE8', rgb: { r: 225, g: 188, b: 232 } }
-    ],
-    F: [
-      { id: 'F1', hex: '#FD957B', rgb: { r: 253, g: 149, b: 123 } },
-      { id: 'F2', hex: '#FC3D46', rgb: { r: 252, g: 61, b: 70 } },
-      { id: 'F3', hex: '#F74941', rgb: { r: 247, g: 73, b: 65 } },
-      { id: 'F4', hex: '#FC283C', rgb: { r: 252, g: 40, b: 60 } },
-      { id: 'F5', hex: '#E7002F', rgb: { r: 231, g: 0, b: 47 } },
-      { id: 'F6', hex: '#943630', rgb: { r: 148, g: 54, b: 48 } },
-      { id: 'F7', hex: '#971937', rgb: { r: 151, g: 25, b: 55 } },
-      { id: 'F8', hex: '#BC0028', rgb: { r: 188, g: 0, b: 40 } },
-      { id: 'F9', hex: '#E2677A', rgb: { r: 226, g: 103, b: 122 } },
-      { id: 'F10', hex: '#8A4526', rgb: { r: 138, g: 69, b: 38 } },
-      { id: 'F11', hex: '#5A2121', rgb: { r: 90, g: 33, b: 33 } },
-      { id: 'F12', hex: '#FD4E6A', rgb: { r: 253, g: 78, b: 106 } },
-      { id: 'F13', hex: '#F35744', rgb: { r: 243, g: 87, b: 68 } },
-      { id: 'F14', hex: '#FFA9AD', rgb: { r: 255, g: 169, b: 173 } },
-      { id: 'F15', hex: '#D30022', rgb: { r: 211, g: 0, b: 34 } },
-      { id: 'F16', hex: '#FEC2A6', rgb: { r: 254, g: 194, b: 166 } },
-      { id: 'F17', hex: '#E69C79', rgb: { r: 230, g: 156, b: 121 } },
-      { id: 'F18', hex: '#D37C46', rgb: { r: 211, g: 124, b: 70 } },
-      { id: 'F19', hex: '#C1444A', rgb: { r: 193, g: 68, b: 74 } },
-      { id: 'F20', hex: '#CD9391', rgb: { r: 205, g: 147, b: 145 } },
-      { id: 'F21', hex: '#F7B4C6', rgb: { r: 247, g: 180, b: 198 } },
-      { id: 'F22', hex: '#FDC0D0', rgb: { r: 253, g: 192, b: 208 } },
-      { id: 'F23', hex: '#F67E66', rgb: { r: 246, g: 126, b: 102 } },
-      { id: 'F24', hex: '#E698AA', rgb: { r: 230, g: 152, b: 170 } },
-      { id: 'F25', hex: '#E54B4F', rgb: { r: 229, g: 75, b: 79 } }
-    ],
-    G: [
-      { id: 'G1', hex: '#FFE2CE', rgb: { r: 255, g: 226, b: 206 } },
-      { id: 'G2', hex: '#FFC4AA', rgb: { r: 255, g: 196, b: 170 } },
-      { id: 'G3', hex: '#F4C3A5', rgb: { r: 244, g: 195, b: 165 } },
-      { id: 'G4', hex: '#E1B383', rgb: { r: 225, g: 179, b: 131 } },
-      { id: 'G5', hex: '#EDB045', rgb: { r: 237, g: 176, b: 69 } },
-      { id: 'G6', hex: '#E99C17', rgb: { r: 233, g: 156, b: 23 } },
-      { id: 'G7', hex: '#9D5B3E', rgb: { r: 157, g: 91, b: 62 } },
-      { id: 'G8', hex: '#753B32', rgb: { r: 117, g: 59, b: 50 } },
-      { id: 'G9', hex: '#E6B483', rgb: { r: 230, g: 180, b: 131 } },
-      { id: 'G10', hex: '#D98C39', rgb: { r: 217, g: 140, b: 57 } },
-      { id: 'G11', hex: '#E0C593', rgb: { r: 224, g: 197, b: 147 } },
-      { id: 'G12', hex: '#FFC890', rgb: { r: 255, g: 200, b: 144 } },
-      { id: 'G13', hex: '#B7714A', rgb: { r: 183, g: 113, b: 74 } },
-      { id: 'G14', hex: '#8D614C', rgb: { r: 141, g: 97, b: 76 } },
-      { id: 'G15', hex: '#FCF9E0', rgb: { r: 252, g: 249, b: 224 } },
-      { id: 'G16', hex: '#F2D9BA', rgb: { r: 242, g: 217, b: 186 } },
-      { id: 'G17', hex: '#7B524B', rgb: { r: 123, g: 82, b: 75 } },
-      { id: 'G18', hex: '#FFE4CC', rgb: { r: 255, g: 228, b: 204 } },
-      { id: 'G19', hex: '#E07935', rgb: { r: 224, g: 121, b: 53 } },
-      { id: 'G20', hex: '#A94023', rgb: { r: 169, g: 64, b: 35 } },
-      { id: 'G21', hex: '#B88558', rgb: { r: 184, g: 133, b: 88 } }
-    ],
-    H: [
-      { id: 'H1', hex: '#FDFBFF', rgb: { r: 253, g: 251, b: 255 }, name: '透明' },
-      { id: 'H2', hex: '#FEFFFF', rgb: { r: 254, g: 255, b: 255 }, name: '白色' },
-      { id: 'H3', hex: '#B6B1BA', rgb: { r: 182, g: 177, b: 186 } },
-      { id: 'H4', hex: '#89858C', rgb: { r: 137, g: 133, b: 140 } },
-      { id: 'H5', hex: '#48464E', rgb: { r: 72, g: 70, b: 78 } },
-      { id: 'H6', hex: '#2F2B2F', rgb: { r: 47, g: 43, b: 47 } },
-      { id: 'H7', hex: '#000000', rgb: { r: 0, g: 0, b: 0 }, name: '黑色' },
-      { id: 'H8', hex: '#E7D6DB', rgb: { r: 231, g: 214, b: 219 } },
-      { id: 'H9', hex: '#EDEDED', rgb: { r: 237, g: 237, b: 237 } },
-      { id: 'H10', hex: '#EEE9EA', rgb: { r: 238, g: 233, b: 234 } },
-      { id: 'H11', hex: '#CECDD5', rgb: { r: 206, g: 205, b: 213 } },
-      { id: 'H12', hex: '#FFF5ED', rgb: { r: 255, g: 245, b: 237 } },
-      { id: 'H13', hex: '#F5ECD2', rgb: { r: 245, g: 236, b: 210 } },
-      { id: 'H14', hex: '#CFD7D3', rgb: { r: 207, g: 215, b: 211 } },
-      { id: 'H15', hex: '#98A6A8', rgb: { r: 152, g: 166, b: 168 } },
-      { id: 'H16', hex: '#1D1414', rgb: { r: 29, g: 20, b: 20 } },
-      { id: 'H17', hex: '#F1EDED', rgb: { r: 241, g: 237, b: 237 } },
-      { id: 'H18', hex: '#FFFDF0', rgb: { r: 255, g: 253, b: 240 } },
-      { id: 'H19', hex: '#F6EFE2', rgb: { r: 246, g: 239, b: 226 } },
-      { id: 'H20', hex: '#949FA3', rgb: { r: 148, g: 159, b: 163 } },
-      { id: 'H21', hex: '#FFFBE1', rgb: { r: 255, g: 251, b: 225 } },
-      { id: 'H22', hex: '#CACAD4', rgb: { r: 202, g: 202, b: 212 } },
-      { id: 'H23', hex: '#9A9D94', rgb: { r: 154, g: 157, b: 148 } }
-    ],
-    M: [
-      { id: 'M1', hex: '#BCC6B8', rgb: { r: 188, g: 198, b: 184 } },
-      { id: 'M2', hex: '#8AA386', rgb: { r: 138, g: 163, b: 134 } },
-      { id: 'M3', hex: '#697D80', rgb: { r: 105, g: 125, b: 128 } },
-      { id: 'M4', hex: '#E3D2BC', rgb: { r: 227, g: 210, b: 188 } },
-      { id: 'M5', hex: '#D0CCAA', rgb: { r: 208, g: 204, b: 170 } },
-      { id: 'M6', hex: '#B0A782', rgb: { r: 176, g: 167, b: 130 } },
-      { id: 'M7', hex: '#B4A497', rgb: { r: 180, g: 164, b: 151 } },
-      { id: 'M8', hex: '#B38281', rgb: { r: 179, g: 130, b: 129 } },
-      { id: 'M9', hex: '#A58767', rgb: { r: 165, g: 135, b: 103 } },
-      { id: 'M10', hex: '#C5B2BC', rgb: { r: 197, g: 178, b: 188 } },
-      { id: 'M11', hex: '#9F7594', rgb: { r: 159, g: 117, b: 148 } },
-      { id: 'M12', hex: '#644749', rgb: { r: 100, g: 71, b: 73 } },
-      { id: 'M13', hex: '#D19066', rgb: { r: 209, g: 144, b: 102 } },
-      { id: 'M14', hex: '#C77362', rgb: { r: 199, g: 115, b: 98 } },
-      { id: 'M15', hex: '#757D7B', rgb: { r: 117, g: 125, b: 123 } }
-    ],
-    // 新增 P 组
-    P: [
-      { id: 'P1', hex: '#FCF7F8', rgb: { r: 252, g: 247, b: 248 } },
-      { id: 'P2', hex: '#B0A9AC', rgb: { r: 176, g: 169, b: 172 } },
-      { id: 'P3', hex: '#AFDCAB', rgb: { r: 175, g: 220, b: 171 } },
-      { id: 'P4', hex: '#FEA49F', rgb: { r: 254, g: 164, b: 159 } },
-      { id: 'P5', hex: '#EE8C3E', rgb: { r: 238, g: 140, b: 62 } },
-      { id: 'P6', hex: '#5FD0A7', rgb: { r: 95, g: 208, b: 167 } },
-      { id: 'P7', hex: '#EB9270', rgb: { r: 235, g: 146, b: 112 } },
-      { id: 'P8', hex: '#F0D958', rgb: { r: 240, g: 217, b: 88 } },
-      { id: 'P9', hex: '#D9D9D9', rgb: { r: 217, g: 217, b: 217 } },
-      { id: 'P10', hex: '#D9C7EA', rgb: { r: 217, g: 199, b: 234 } },
-      { id: 'P11', hex: '#F3ECC9', rgb: { r: 243, g: 236, b: 201 } },
-      { id: 'P12', hex: '#E6EEF2', rgb: { r: 230, g: 238, b: 242 } },
-      { id: 'P13', hex: '#AACBEF', rgb: { r: 170, g: 203, b: 239 } },
-      { id: 'P14', hex: '#3376B0', rgb: { r: 51, g: 118, b: 176 } },
-      { id: 'P15', hex: '#668575', rgb: { r: 102, g: 133, b: 117 } },
-      { id: 'P16', hex: '#FEBF45', rgb: { r: 254, g: 191, b: 69 } },
-      { id: 'P17', hex: '#FEA324', rgb: { r: 254, g: 163, b: 36 } },
-      { id: 'P18', hex: '#FEB89F', rgb: { r: 254, g: 184, b: 159 } },
-      { id: 'P19', hex: '#FFE0E9', rgb: { r: 255, g: 224, b: 233 } },
-      { id: 'P20', hex: '#FEBECF', rgb: { r: 254, g: 190, b: 207 } },
-      { id: 'P21', hex: '#ECBEBF', rgb: { r: 236, g: 190, b: 191 } },
-      { id: 'P22', hex: '#E4A89F', rgb: { r: 228, g: 168, b: 159 } },
-      { id: 'P23', hex: '#A56268', rgb: { r: 165, g: 98, b: 104 } }
-    ],
-    // 新增 Q 组
-    Q: [
-      { id: 'Q1', hex: '#F2A5E8', rgb: { r: 242, g: 165, b: 232 } },
-      { id: 'Q2', hex: '#E9EC91', rgb: { r: 233, g: 236, b: 145 } },
-      { id: 'Q3', hex: '#FFFF00', rgb: { r: 255, g: 255, b: 0 } },
-      { id: 'Q4', hex: '#FFEBFA', rgb: { r: 255, g: 235, b: 250 } },
-      { id: 'Q5', hex: '#76CEDE', rgb: { r: 118, g: 206, b: 222 } }
-    ],
-    // 新增 R 组
-    R: [
-      { id: 'R1', hex: '#D50D21', rgb: { r: 213, g: 13, b: 33 } },
-      { id: 'R2', hex: '#F92F83', rgb: { r: 249, g: 47, b: 131 } },
-      { id: 'R3', hex: '#FD8324', rgb: { r: 253, g: 131, b: 36 } },
-      { id: 'R4', hex: '#F8EC31', rgb: { r: 248, g: 236, b: 49 } },
-      { id: 'R5', hex: '#35C75B', rgb: { r: 53, g: 199, b: 91 } },
-      { id: 'R6', hex: '#23B891', rgb: { r: 35, g: 184, b: 145 } },
-      { id: 'R7', hex: '#19779D', rgb: { r: 25, g: 119, b: 157 } },
-      { id: 'R8', hex: '#1A60C3', rgb: { r: 26, g: 96, b: 195 } },
-      { id: 'R9', hex: '#9A56B4', rgb: { r: 154, g: 86, b: 180 } },
-      { id: 'R10', hex: '#FFDB4C', rgb: { r: 255, g: 219, b: 76 } },
-      { id: 'R11', hex: '#FFEBFA', rgb: { r: 255, g: 235, b: 250 } },
-      { id: 'R12', hex: '#D8D5CE', rgb: { r: 216, g: 213, b: 206 } },
-      { id: 'R13', hex: '#55514C', rgb: { r: 85, g: 81, b: 76 } },
-      { id: 'R14', hex: '#9FE4DF', rgb: { r: 159, g: 228, b: 223 } },
-      { id: 'R15', hex: '#77CEE9', rgb: { r: 119, g: 206, b: 233 } },
-      { id: 'R16', hex: '#3ECFCA', rgb: { r: 62, g: 207, b: 202 } },
-      { id: 'R17', hex: '#4A867A', rgb: { r: 74, g: 134, b: 122 } },
-      { id: 'R18', hex: '#7FCD9D', rgb: { r: 127, g: 205, b: 157 } },
-      { id: 'R19', hex: '#CDE55D', rgb: { r: 205, g: 229, b: 93 } },
-      { id: 'R20', hex: '#E8C7B4', rgb: { r: 232, g: 199, b: 180 } },
-      { id: 'R21', hex: '#AD6F3C', rgb: { r: 173, g: 111, b: 60 } },
-      { id: 'R22', hex: '#6C372F', rgb: { r: 108, g: 55, b: 47 } },
-      { id: 'R23', hex: '#FEB872', rgb: { r: 254, g: 184, b: 114 } },
-      { id: 'R24', hex: '#F3C1C0', rgb: { r: 243, g: 193, b: 192 } },
-      { id: 'R25', hex: '#C9675E', rgb: { r: 201, g: 103, b: 94 } },
-      { id: 'R26', hex: '#D293BE', rgb: { r: 210, g: 147, b: 190 } },
-      { id: 'R27', hex: '#EA8CB1', rgb: { r: 234, g: 140, b: 177 } },
-      { id: 'R28', hex: '#9C87D6', rgb: { r: 156, g: 135, b: 214 } }
-    ],
-    // 新增 T 组
-    T: [
-      { id: 'T1', hex: '#FFFFFF', rgb: { r: 255, g: 255, b: 255 } }
-    ],
-    // 新增 Y 组
-    Y: [
-      { id: 'Y1', hex: '#FD6FB4', rgb: { r: 253, g: 111, b: 180 } },
-      { id: 'Y2', hex: '#FEB481', rgb: { r: 254, g: 180, b: 129 } },
-      { id: 'Y3', hex: '#D7FAA0', rgb: { r: 215, g: 250, b: 160 } },
-      { id: 'Y4', hex: '#8BDBFA', rgb: { r: 139, g: 219, b: 250 } },
-      { id: 'Y5', hex: '#E987EA', rgb: { r: 233, g: 135, b: 234 } }
-    ],
-    // 新增 ZG 组
-    ZG: [
-      { id: 'ZG1', hex: '#DAABB3', rgb: { r: 218, g: 170, b: 179 } },
-      { id: 'ZG2', hex: '#D6AA87', rgb: { r: 214, g: 170, b: 135 } },
-      { id: 'ZG3', hex: '#C1BD8D', rgb: { r: 193, g: 189, b: 141 } },
-      { id: 'ZG4', hex: '#96B69F', rgb: { r: 150, g: 182, b: 159 } },
-      { id: 'ZG5', hex: '#849DC6', rgb: { r: 132, g: 157, b: 198 } },
-      { id: 'ZG6', hex: '#94BFE2', rgb: { r: 148, g: 191, b: 226 } },
-      { id: 'ZG7', hex: '#E2A9D2', rgb: { r: 226, g: 169, b: 210 } },
-      { id: 'ZG8', hex: '#AB91C0', rgb: { r: 171, g: 145, b: 192 } }
-    ]
-  };
+// Stable IDs are used in saved files. Derive RGB once from the displayed HEX value.
+const swatchHex = {
+    A: {
+        A1: '#FAF4C8',
+        A2: '#FFFFD5',
+        A3: '#FEFF8B',
+        A4: '#FBED56',
+        A5: '#F4D738',
+        A6: '#FEAC4C',
+        A7: '#FE8B4C',
+        A8: '#FFDA45',
+        A9: '#FF995B',
+        A10: '#F77C31',
+        A11: '#FFDD99',
+        A12: '#FE9F72',
+        A13: '#FFC365',
+        A14: '#FD543D',
+        A15: '#FFF365',
+        A16: '#FFFF9F',
+        A17: '#FFE36E',
+        A18: '#FEBE7D',
+        A19: '#FD7C72',
+        A20: '#FFD568',
+        A21: '#FFE395',
+        A22: '#F4F57D',
+        A23: '#E6C9B7',
+        A24: '#F7F8A2',
+        A25: '#FFD67D',
+        A26: '#FFC830',
+    },
+    B: {
+        B1: '#E6EE31',
+        B2: '#63F347',
+        B3: '#9EF780',
+        B4: '#5DE035',
+        B5: '#35E352',
+        B6: '#65E2A6',
+        B7: '#3DAF80',
+        B8: '#1C9C4F',
+        B9: '#27523A',
+        B10: '#95D3C2',
+        B11: '#5D722A',
+        B12: '#166F41',
+        B13: '#CAEB7B',
+        B14: '#ADE946',
+        B15: '#2E5132',
+        B16: '#C5ED9C',
+        B17: '#9BB13A',
+        B18: '#E6EE49',
+        B19: '#24B88C',
+        B20: '#C2F0CC',
+        B21: '#156A6B',
+        B22: '#0B3C43',
+        B23: '#303A21',
+        B24: '#EEFCA5',
+        B25: '#4E846D',
+        B26: '#8D7A35',
+        B27: '#CCE1AF',
+        B28: '#9EE5B9',
+        B29: '#C5E254',
+        B30: '#E2FCB1',
+        B31: '#B0E792',
+        B32: '#9CAB5A',
+    },
+    C: {
+        C1: '#E8FFE7',
+        C2: '#A9F9FC',
+        C3: '#A0E2FB',
+        C4: '#41CCFF',
+        C5: '#01ACEB',
+        C6: '#50AAF0',
+        C7: '#3677D2',
+        C8: '#0F54C0',
+        C9: '#324BCA',
+        C10: '#3EBCE2',
+        C11: '#28DDDE',
+        C12: '#1C334D',
+        C13: '#CDE8FF',
+        C14: '#D5FDFF',
+        C15: '#22C4C6',
+        C16: '#1557A8',
+        C17: '#04D1F6',
+        C18: '#1D3344',
+        C19: '#1887A2',
+        C20: '#176DAF',
+        C21: '#BEDDFF',
+        C22: '#67B4BE',
+        C23: '#C8E2FF',
+        C24: '#7CC4FF',
+        C25: '#A9E5E5',
+        C26: '#3CAED8',
+        C27: '#D3DFFA',
+        C28: '#BBCFED',
+        C29: '#34488E',
+    },
+    D: {
+        D1: '#AEB4F2',
+        D2: '#858EDD',
+        D3: '#2F54AF',
+        D4: '#182A84',
+        D5: '#B843C5',
+        D6: '#AC7BDE',
+        D7: '#8854B3',
+        D8: '#E2D3FF',
+        D9: '#D5B9F8',
+        D10: '#361B51',
+        D11: '#B9BAE1',
+        D12: '#DE9AD4',
+        D13: '#B90095',
+        D14: '#8B279B',
+        D15: '#2F1F90',
+        D16: '#E3E1EE',
+        D17: '#C4D4F6',
+        D18: '#A45EC7',
+        D19: '#D8C3D7',
+        D20: '#9C32B2',
+        D21: '#9A009B',
+        D22: '#333A95',
+        D23: '#EBDAFC',
+        D24: '#7786E5',
+        D25: '#494FC7',
+        D26: '#DFC2F8',
+    },
+    E: {
+        E1: '#FDD3CC',
+        E2: '#FEC0DF',
+        E3: '#FFB7E7',
+        E4: '#E8649E',
+        E5: '#F551A2',
+        E6: '#F13D74',
+        E7: '#C63478',
+        E8: '#FFDBE9',
+        E9: '#E970CC',
+        E10: '#D33793',
+        E11: '#FCDDD2',
+        E12: '#F78FC3',
+        E13: '#B5006D',
+        E14: '#FFD1BA',
+        E15: '#F8C7C9',
+        E16: '#FFF3EB',
+        E17: '#FFE2EA',
+        E18: '#FFC7DB',
+        E19: '#FEBAD5',
+        E20: '#D8C7D1',
+        E21: '#BD9DA1',
+        E22: '#B785A1',
+        E23: '#937A8D',
+        E24: '#E1BCE8',
+    },
+    F: {
+        F1: '#FD957B',
+        F2: '#FC3D46',
+        F3: '#F74941',
+        F4: '#FC283C',
+        F5: '#E7002F',
+        F6: '#943630',
+        F7: '#971937',
+        F8: '#BC0028',
+        F9: '#E2677A',
+        F10: '#8A4526',
+        F11: '#5A2121',
+        F12: '#FD4E6A',
+        F13: '#F35744',
+        F14: '#FFA9AD',
+        F15: '#D30022',
+        F16: '#FEC2A6',
+        F17: '#E69C79',
+        F18: '#D37C46',
+        F19: '#C1444A',
+        F20: '#CD9391',
+        F21: '#F7B4C6',
+        F22: '#FDC0D0',
+        F23: '#F67E66',
+        F24: '#E698AA',
+        F25: '#E54B4F',
+    },
+    G: {
+        G1: '#FFE2CE',
+        G2: '#FFC4AA',
+        G3: '#F4C3A5',
+        G4: '#E1B383',
+        G5: '#EDB045',
+        G6: '#E99C17',
+        G7: '#9D5B3E',
+        G8: '#753B32',
+        G9: '#E6B483',
+        G10: '#D98C39',
+        G11: '#E0C593',
+        G12: '#FFC890',
+        G13: '#B7714A',
+        G14: '#8D614C',
+        G15: '#FCF9E0',
+        G16: '#F2D9BA',
+        G17: '#7B524B',
+        G18: '#FFE4CC',
+        G19: '#E07935',
+        G20: '#A94023',
+        G21: '#B88558',
+    },
+    H: {
+        H1: '#FDFBFF',
+        H2: '#FEFFFF',
+        H3: '#B6B1BA',
+        H4: '#89858C',
+        H5: '#48464E',
+        H6: '#2F2B2F',
+        H7: '#000000',
+        H8: '#E7D6DB',
+        H9: '#EDEDED',
+        H10: '#EEE9EA',
+        H11: '#CECDD5',
+        H12: '#FFF5ED',
+        H13: '#F5ECD2',
+        H14: '#CFD7D3',
+        H15: '#98A6A8',
+        H16: '#1D1414',
+        H17: '#F1EDED',
+        H18: '#FFFDF0',
+        H19: '#F6EFE2',
+        H20: '#949FA3',
+        H21: '#FFFBE1',
+        H22: '#CACAD4',
+        H23: '#9A9D94',
+    },
+    M: {
+        M1: '#BCC6B8',
+        M2: '#8AA386',
+        M3: '#697D80',
+        M4: '#E3D2BC',
+        M5: '#D0CCAA',
+        M6: '#B0A782',
+        M7: '#B4A497',
+        M8: '#B38281',
+        M9: '#A58767',
+        M10: '#C5B2BC',
+        M11: '#9F7594',
+        M12: '#644749',
+        M13: '#D19066',
+        M14: '#C77362',
+        M15: '#757D7B',
+    },
+    P: {
+        P1: '#FCF7F8',
+        P2: '#B0A9AC',
+        P3: '#AFDCAB',
+        P4: '#FEA49F',
+        P5: '#EE8C3E',
+        P6: '#5FD0A7',
+        P7: '#EB9270',
+        P8: '#F0D958',
+        P9: '#D9D9D9',
+        P10: '#D9C7EA',
+        P11: '#F3ECC9',
+        P12: '#E6EEF2',
+        P13: '#AACBEF',
+        P14: '#3376B0',
+        P15: '#668575',
+        P16: '#FEBF45',
+        P17: '#FEA324',
+        P18: '#FEB89F',
+        P19: '#FFE0E9',
+        P20: '#FEBECF',
+        P21: '#ECBEBF',
+        P22: '#E4A89F',
+        P23: '#A56268',
+    },
+    Q: {
+        Q1: '#F2A5E8',
+        Q2: '#E9EC91',
+        Q3: '#FFFF00',
+        Q4: '#FFEBFA',
+        Q5: '#76CEDE',
+    },
+    R: {
+        R1: '#D50D21',
+        R2: '#F92F83',
+        R3: '#FD8324',
+        R4: '#F8EC31',
+        R5: '#35C75B',
+        R6: '#23B891',
+        R7: '#19779D',
+        R8: '#1A60C3',
+        R9: '#9A56B4',
+        R10: '#FFDB4C',
+        R11: '#FFEBFA',
+        R12: '#D8D5CE',
+        R13: '#55514C',
+        R14: '#9FE4DF',
+        R15: '#77CEE9',
+        R16: '#3ECFCA',
+        R17: '#4A867A',
+        R18: '#7FCD9D',
+        R19: '#CDE55D',
+        R20: '#E8C7B4',
+        R21: '#AD6F3C',
+        R22: '#6C372F',
+        R23: '#FEB872',
+        R24: '#F3C1C0',
+        R25: '#C9675E',
+        R26: '#D293BE',
+        R27: '#EA8CB1',
+        R28: '#9C87D6',
+    },
+    T: {
+        T1: '#FFFFFF',
+    },
+    Y: {
+        Y1: '#FD6FB4',
+        Y2: '#FEB481',
+        Y3: '#D7FAA0',
+        Y4: '#8BDBFA',
+        Y5: '#E987EA',
+    },
+    ZG: {
+        ZG1: '#DAABB3',
+        ZG2: '#D6AA87',
+        ZG3: '#C1BD8D',
+        ZG4: '#96B69F',
+        ZG5: '#849DC6',
+        ZG6: '#94BFE2',
+        ZG7: '#E2A9D2',
+        ZG8: '#AB91C0',
+    },
+};
+const mard221Colors = Object.fromEntries(
+    Object.entries(swatchHex).map(([group, entries]) => [
+        group,
+        Object.entries(entries).map(([id, hex]) => {
+            const value = parseInt(hex.slice(1), 16);
+            const rgb = { r: value >> 16, g: (value >> 8) & 255, b: value & 255 };
+            return { id, hex, rgb };
+        }),
+    ])
+);
+
 // 拼豆色号跨品牌映射表
 const colorCodeMapping = {
     // A系列
@@ -613,239 +618,126 @@ const colorCodeMapping = {
     R09: { COCO: 'L09', 漫漫: 'T2', 盼盼: '70', 咪小窝: '56' },
     R10: { COCO: 'L10', 漫漫: 'L2', 盼盼: '156', 咪小窝: '53' },
       // 继续补全 R 系列（从 R11 开始）
-  R11: { COCO: 'L11', 漫漫: 'T6', 盼盼: '151', 咪小窝: '151' },
-  R12: { COCO: 'L12', 漫漫: 'T7', 盼盼: '160', 咪小窝: '157' },
-  R13: { COCO: 'L13', 漫漫: '-', 盼盼: '152', 咪小窝: '152' },
-  R14: { COCO: 'S1', 漫漫: 'S1', 盼盼: '231', 咪小窝: '231' },
-  R15: { COCO: 'S2', 漫漫: 'S2', 盼盼: '237', 咪小窝: '224' },
-  R16: { COCO: 'S3', 漫漫: 'S3', 盼盼: '238', 咪小窝: '225' },
-  R17: { COCO: 'S4', 漫漫: 'S5', 盼盼: '233', 咪小窝: '233' },
-  R18: { COCO: 'S5', 漫漫: 'S4', 盼盼: '235', 咪小窝: '222' },
-  R19: { COCO: 'S6', 漫漫: 'S11', 盼盼: '227', 咪小窝: '227' },
-  R20: { COCO: 'S7', 漫漫: 'S6', 盼盼: '230', 咪小窝: '230' },
-  R21: { COCO: 'S8', 漫漫: 'S13', 盼盼: '234', 咪小窝: '221' },
-  R22: { COCO: 'S9', 漫漫: 'S15', 盼盼: '226', 咪小窝: '226' },
-  R23: { COCO: 'S10', 漫漫: 'S12', 盼盼: '224', 咪小窝: '219' },
-  R24: { COCO: 'S11', 漫漫: 'S4', 盼盼: '228', 咪小窝: '228' },
-  R25: { COCO: 'S12', 漫漫: 'S14', 盼盼: '225', 咪小窝: '220' },
-  R26: { COCO: 'S13', 漫漫: 'S9', 盼盼: '229', 咪小窝: '229' },
-  R27: { COCO: 'S14', 漫漫: 'S8', 盼盼: '232', 咪小窝: '232' },
-  R28: { COCO: 'S15', 漫漫: 'S10', 盼盼: '236', 咪小窝: '223' },
+    R11: { COCO: 'L11', 漫漫: 'T6', 盼盼: '151', 咪小窝: '151' },
+    R12: { COCO: 'L12', 漫漫: 'T7', 盼盼: '160', 咪小窝: '157' },
+    R13: { COCO: 'L13', 漫漫: '-', 盼盼: '152', 咪小窝: '152' },
+    R14: { COCO: 'S1', 漫漫: 'S1', 盼盼: '231', 咪小窝: '231' },
+    R15: { COCO: 'S2', 漫漫: 'S2', 盼盼: '237', 咪小窝: '224' },
+    R16: { COCO: 'S3', 漫漫: 'S3', 盼盼: '238', 咪小窝: '225' },
+    R17: { COCO: 'S4', 漫漫: 'S5', 盼盼: '233', 咪小窝: '233' },
+    R18: { COCO: 'S5', 漫漫: 'S4', 盼盼: '235', 咪小窝: '222' },
+    R19: { COCO: 'S6', 漫漫: 'S11', 盼盼: '227', 咪小窝: '227' },
+    R20: { COCO: 'S7', 漫漫: 'S6', 盼盼: '230', 咪小窝: '230' },
+    R21: { COCO: 'S8', 漫漫: 'S13', 盼盼: '234', 咪小窝: '221' },
+    R22: { COCO: 'S9', 漫漫: 'S15', 盼盼: '226', 咪小窝: '226' },
+    R23: { COCO: 'S10', 漫漫: 'S12', 盼盼: '224', 咪小窝: '219' },
+    R24: { COCO: 'S11', 漫漫: 'S4', 盼盼: '228', 咪小窝: '228' },
+    R25: { COCO: 'S12', 漫漫: 'S14', 盼盼: '225', 咪小窝: '220' },
+    R26: { COCO: 'S13', 漫漫: 'S9', 盼盼: '229', 咪小窝: '229' },
+    R27: { COCO: 'S14', 漫漫: 'S8', 盼盼: '232', 咪小窝: '232' },
+    R28: { COCO: 'S15', 漫漫: 'S10', 盼盼: '236', 咪小窝: '223' },
 
-  // T 系列
-  T01: { COCO: 'L14', 漫漫: 'L6', 盼盼: '155', 咪小窝: '51' },
+    // T 系列
+    T01: { COCO: 'L14', 漫漫: 'L6', 盼盼: '155', 咪小窝: '51' },
 
-  // Y 系列
-  Y01: { COCO: 'N01', 漫漫: 'Y1', 盼盼: '59', 咪小窝: '59' },
-  Y02: { COCO: 'N02', 漫漫: 'Y2', 盼盼: '60', 咪小窝: '60' },
-  Y03: { COCO: 'N03', 漫漫: 'Y3', 盼盼: '57', 咪小窝: '57' },
-  Y04: { COCO: 'N04', 漫漫: 'Y4', 盼盼: '58', 咪小窝: '58' },
-  Y05: { COCO: 'N05', 漫漫: 'Y5', 盼盼: '61', 咪小窝: '61' },
+    // Y 系列
+    Y01: { COCO: 'N01', 漫漫: 'Y1', 盼盼: '59', 咪小窝: '59' },
+    Y02: { COCO: 'N02', 漫漫: 'Y2', 盼盼: '60', 咪小窝: '60' },
+    Y03: { COCO: 'N03', 漫漫: 'Y3', 盼盼: '57', 咪小窝: '57' },
+    Y04: { COCO: 'N04', 漫漫: 'Y4', 盼盼: '58', 咪小窝: '58' },
+    Y05: { COCO: 'N05', 漫漫: 'Y5', 盼盼: '61', 咪小窝: '61' },
 
-  // ZG 系列
-  ZG1: { COCO: 'GB1', 漫漫: 'ZG1', 盼盼: '254', 咪小窝: 'ZG1' },
-  ZG2: { COCO: 'GB2', 漫漫: 'ZG2', 盼盼: '255', 咪小窝: 'ZG2' },
-  ZG3: { COCO: 'GB3', 漫漫: 'ZG3', 盼盼: '256', 咪小窝: 'ZG3' },
-  ZG4: { COCO: 'GB4', 漫漫: 'ZG4', 盼盼: '257', 咪小窝: 'ZG4' },
-  ZG5: { COCO: 'GB5', 漫漫: 'ZG5', 盼盼: '258', 咪小窝: 'ZG5' },
-  ZG6: { COCO: 'GB6', 漫漫: 'ZG6', 盼盼: '259', 咪小窝: 'ZG6' },
-  ZG7: { COCO: 'GB7', 漫漫: 'ZG7', 盼盼: '260', 咪小窝: 'ZG7' },
-  ZG8: { COCO: 'GB8', 漫漫: 'ZG8', 盼盼: '261', 咪小窝: 'ZG8' }
+    // ZG 系列
+    ZG1: { COCO: 'GB1', 漫漫: 'ZG1', 盼盼: '254', 咪小窝: 'ZG1' },
+    ZG2: { COCO: 'GB2', 漫漫: 'ZG2', 盼盼: '255', 咪小窝: 'ZG2' },
+    ZG3: { COCO: 'GB3', 漫漫: 'ZG3', 盼盼: '256', 咪小窝: 'ZG3' },
+    ZG4: { COCO: 'GB4', 漫漫: 'ZG4', 盼盼: '257', 咪小窝: 'ZG4' },
+    ZG5: { COCO: 'GB5', 漫漫: 'ZG5', 盼盼: '258', 咪小窝: 'ZG5' },
+    ZG6: { COCO: 'GB6', 漫漫: 'ZG6', 盼盼: '259', 咪小窝: 'ZG6' },
+    ZG7: { COCO: 'GB7', 漫漫: 'ZG7', 盼盼: '260', 咪小窝: 'ZG7' },
+    ZG8: { COCO: 'GB8', 漫漫: 'ZG8', 盼盼: '261', 咪小窝: 'ZG8' }
 };
 
-  // 缓存所有颜色的扁平数组
-  let _allColorsCache = null;
-
-  // 获取所有颜色的扁平数组（带缓存）
-  function getAllColors() {
-    if (_allColorsCache) return _allColorsCache;
-    const allColors = [];
-    for (const group in mard221Colors) {
-      mard221Colors[group].forEach(color => {
-        allColors.push({ ...color, group });
-      });
-    }
-    _allColorsCache = allColors;
+const allColors = Object.entries(mard221Colors).flatMap(([group, colors]) =>
+    colors.map((color) => ({ ...color, group }))
+);
+function getAllColors() {
     return allColors;
-  }
+}
 
-  // 颜色查找缓存：量化 RGB 空间到 8 级，缓存最近色
-  let _nearestColorCache = null;
+function colorDistance(a, b) {
+    return Math.sqrt((a.r - b.r) ** 2 + (a.g - b.g) ** 2 + (a.b - b.b) ** 2);
+}
 
-  function getNearestColorCache() {
-    if (_nearestColorCache) return _nearestColorCache;
-    const cache = new Map();
-    const allColors = getAllColors();
-    // 将 RGB 各通道量化为 8 级 (0-7)，共 512 个桶
-    const quantize = (v) => Math.min(7, Math.floor(v / 32));
-    allColors.forEach(color => {
-      const key = (quantize(color.rgb.r) << 6) | (quantize(color.rgb.g) << 3) | quantize(color.rgb.b);
-      if (!cache.has(key)) {
-        cache.set(key, color);
-      }
-    });
-    _nearestColorCache = cache;
-    return cache;
-  }
-  
-  // 计算两个颜色之间的欧氏距离（RGB空间）
-  function colorDistance(rgb1, rgb2) {
-    const rDiff = rgb1.r - rgb2.r;
-    const gDiff = rgb1.g - rgb2.g;
-    const bDiff = rgb1.b - rgb2.b;
-    return Math.sqrt(rDiff * rDiff + gDiff * gDiff + bDiff * bDiff);
-  }
-  
-  // 计算颜色相似度（0-100，100表示完全相同）
-  function colorSimilarity(rgb1, rgb2) {
-    const distance = colorDistance(rgb1, rgb2);
-    const maxDistance = Math.sqrt(255 * 255 * 3); // 最大可能距离
-    return Math.max(0, Math.round(100 - (distance / maxDistance) * 100));
-  }
-  
-  // 获取用户已选择的颜色ID集合
-  function getSelectedColorIds() {
+function colorSimilarity(a, b) {
+    return Math.max(0, Math.round(100 - (colorDistance(a, b) / (255 * Math.sqrt(3))) * 100));
+}
+
+// Accept both the original ID and the zero-padded form used by older palettes.
+function normalizeColorId(id) {
+    return id.replace(/^([A-Z]+)(\d)$/, (_, group, n) => group + '0' + n);
+}
+
+function getColorCodeBySystem(id, system) {
+    const mapping = colorCodeMapping[id] ?? colorCodeMapping[normalizeColorId(id)];
+    return mapping?.[system] ?? null;
+}
+
+function getDisplayId(color, system) {
+    if (system === 'MARD') return color.id;
+    const mapped = getColorCodeBySystem(color.id, system);
+    return mapped && mapped !== '-' ? mapped : 'M-' + color.id;
+}
+
+function getGroupBySystem(color, system) {
+    if (system === 'MARD') return color.group;
+    const code = getColorCodeBySystem(color.id, system);
+    if (!code || code === '-') return null;
+    const prefix = code.match(/^[A-Z]+/);
+    if (prefix) return prefix[0];
+    // For multiple codes such as 157/70, group by the first one.
+    const first = parseInt(code, 10);
+    if (!Number.isFinite(first)) return color.group;
+    const start = Math.floor((first - 1) / 50) * 50 + 1;
+    return '数字' + start + '-' + (start + 49);
+}
+
+function getSelectedColorIds() {
     const selected = localStorage.getItem('selectedColorIds');
     return selected ? new Set(JSON.parse(selected)) : new Set();
-  }
-  
-  // 保存用户已选择的颜色ID集合
-  function saveSelectedColorIds(colorIds) {
-    localStorage.setItem('selectedColorIds', JSON.stringify(Array.from(colorIds)));
-  }
-  
-  // 标准化ID格式（将 C1 转换为 C01）
-  function normalizeColorId(colorId) {
-    // 匹配格式：字母 + 数字（如 A1, B2, C10）
-    const match = colorId.match(/^([A-Z]+)(\d+)$/);
-    if (match) {
-      const letter = match[1];
-      const number = parseInt(match[2]);
-      // 如果数字小于10，添加前导零
-      if (number < 10) {
-        return `${letter}0${number}`;
-      }
+}
+
+function saveSelectedColorIds(ids) {
+    localStorage.setItem('selectedColorIds', JSON.stringify(Array.from(ids)));
+}
+
+function findClosestColors(target, selectedIds) {
+    selectedIds ??= getSelectedColorIds();
+    const { palette, ids, nearest } = BeadColors;
+    const selected = ids.filter((id) => selectedIds.has(palette[id].id) || selectedIds.has(normalizeColorId(palette[id].id)));
+    return nearest(target, selected.length ? selected : ids, 11)
+        .map(({ id, distance, similarity }) => ({ ...palette[id], distance, similarity }));
+}
+
+const BeadColors = (() => {
+    const palette = [null, ...allColors];
+    const ids = allColors.map((_, i) => i + 1);
+    const systems = ['MARD', 'COCO', '漫漫', '盼盼', '咪小窝'];
+    const byCode = new Map(ids.map((id) => [palette[id].id, id]));
+    const code = (id, brand) => id ? getDisplayId(palette[id], brand) : '';
+    function nearest(target, allowed, count) {
+        return allowed
+            .map((id) => ({ id, distance: colorDistance(target, palette[id].rgb) }))
+            .sort((a, b) => a.distance - b.distance)
+            .slice(0, count)
+            .map((entry) => ({ ...entry, similarity: colorSimilarity(target, palette[entry.id].rgb) }));
     }
-    return colorId;
-  }
-  
-  // 根据MARD色号获取其他系统的色号
-  function getColorCodeBySystem(mardId, system) {
-    // 先尝试原始ID（兼容已有格式）
-    if (colorCodeMapping[mardId]) {
-      return colorCodeMapping[mardId][system] || null;
+    function ink(id) {
+        const { r, g, b } = palette[id].rgb;
+        return r * 0.299 + g * 0.587 + b * 0.114 < 143 ? '#ffffff' : '#211930';
     }
-    // 尝试标准化后的ID（将 C1 转换为 C01）
-    const normalizedId = normalizeColorId(mardId);
-    if (normalizedId !== mardId && colorCodeMapping[normalizedId]) {
-      return colorCodeMapping[normalizedId][system] || null;
-    }
-    return null;
-  }
-  
-  // 根据色号系统获取显示ID
-  function getDisplayId(color, system) {
-    if (system === 'MARD') {
-      return color.id;
-    }
-    // 使用标准化后的ID查找映射
-    const normalizedId = normalizeColorId(color.id);
-    const code = getColorCodeBySystem(normalizedId, system);
-    // 如果返回 "-" 或不存在映射，用分组字母兜底（避免 null 系列显示为空）
-    if (!code || code === '-') {
-      return color.group || color.id;
-    }
-    return code;
-  }
-  
-  // 根据色号系统获取分组（用于按新系统分组）
-  function getGroupBySystem(color, system) {
-    if (system === 'MARD') {
-      return color.group;
-    }
-    // 使用标准化后的ID查找映射
-    const normalizedId = normalizeColorId(color.id);
-    const code = getColorCodeBySystem(normalizedId, system);
-    // 如果返回 "-"，表示没有对应色号，返回 null
-    if (!code || code === '-') {
-      return null;
-    }
-    // 如果包含 "/"，取第一个作为分组依据
-    let codeToUse = code;
-    if (code.includes('/')) {
-      codeToUse = code.split('/')[0].trim();
-    }
-    // 提取分组字母（如 E02 -> E, IC04 -> IC）
-    if (/^[A-Z]+/.test(codeToUse)) {
-      const match = codeToUse.match(/^([A-Z]+)/);
-      if (match) {
-        return match[1];
-      }
-    }
-    // 如果是纯数字开头，按范围分组
-    if (/^\d/.test(codeToUse)) {
-      const numMatch = codeToUse.match(/^(\d+)/);
-      if (numMatch) {
-        const num = parseInt(numMatch[1]);
-        // 按每50个数字一个范围分组：1-50, 51-100, 101-150, ...
-        const rangeStart = Math.floor((num - 1) / 50) * 50 + 1;
-        const rangeEnd = rangeStart + 49;
-        return `数字${rangeStart}-${rangeEnd}`;
-      }
-      return '数字';
-    }
-    // 默认返回原分组
-    return color.group;
-  }
-  
-  // 查找最接近的颜色（返回最接近的1个和另外10个接近的颜色）
-  // 只考虑用户已选择的颜色
-  function findClosestColors(targetRgb, selectedColorIds = null) {
-    const allColors = getAllColors();
-    const selectedIds = selectedColorIds || getSelectedColorIds();
-    
-    // 如果用户没有选择任何颜色，返回所有颜色
-    let filteredColors;
-    if (selectedIds.size > 0) {
-      // 用户选择了颜色，只返回已选择的颜色
-      filteredColors = allColors.filter(color => {
-        // 检查原始ID和标准化ID是否在已选列表中
-        const normalizedId = normalizeColorId(color.id);
-        return selectedIds.has(color.id) || selectedIds.has(normalizedId);
-      });
-    } else {
-      // 用户没有选择任何颜色，返回所有颜色
-      filteredColors = allColors;
-    }
-    
-    // 如果过滤后没有颜色，返回所有颜色（避免没有结果）
-    if (filteredColors.length === 0) {
-      filteredColors = allColors;
-    }
-    
-    const colorsWithDistance = filteredColors.map(color => ({
-      ...color,
-      distance: colorDistance(targetRgb, color.rgb),
-      similarity: colorSimilarity(targetRgb, color.rgb)
-    }));
-    
-    // 按距离排序
-    colorsWithDistance.sort((a, b) => a.distance - b.distance);
-    
-    // 返回最接近的1个和另外10个（总共11个）
-    return colorsWithDistance.slice(0, 11);
-  }
-  
-  // 导出到全局作用域
-  window.mard221Colors = mard221Colors;
-  window.getAllColors = getAllColors;
-  window.colorDistance = colorDistance;
-  window.colorSimilarity = colorSimilarity;
-  window.findClosestColors = findClosestColors;
-  window.colorCodeMapping = colorCodeMapping;
-  window.getSelectedColorIds = getSelectedColorIds;
-  window.saveSelectedColorIds = saveSelectedColorIds;
-  window.getColorCodeBySystem = getColorCodeBySystem;
-  window.getDisplayId = getDisplayId;
-  window.getGroupBySystem = getGroupBySystem;
-  window.normalizeColorId = normalizeColorId;
+    return { palette, ids, systems, byCode, code, ink, nearest, getGroupBySystem, normalizeColorId };
+})();
+
+if (typeof module !== 'undefined') module.exports = BeadColors;
+if (typeof window !== 'undefined') Object.assign(window, { mard221Colors, colorCodeMapping });

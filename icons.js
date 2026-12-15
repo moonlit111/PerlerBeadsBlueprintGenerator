@@ -20,6 +20,7 @@ const shapes = {
     sun: 'M5 5h6v6H5zM8 0v3M8 13v3M0 8h3M13 8h3M2 2l2 2M12 12l2 2M12 4l2-2M2 14l2-2',
     download: 'M8 1v9M4 6l4 4 4-4M2 10v4h12v-4',
     upload: 'M8 11V2M3 7l5-5 5 5M2 10v4h12v-4',
+    copy: 'M5 5h9v10H5zM2 11V1h9v2',
     plus: 'M8 2v12M2 8h12',
     minus: 'M2 8h12',
     close: 'M3 3l10 10M13 3L3 13',

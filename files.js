@@ -1,18 +1,17 @@
 // Files stay on device. The stable IDs in the project survive palette reordering.
 const BeadFiles = (() => {
-    const palette = [null, ...getAllColors()];
-    const ids = palette.slice(1).map((_, i) => i + 1);
-    const byCode = new Map(ids.map((id) => [palette[id].id, id]));
-    const systems = ['MARD', 'COCO', '漫漫', '盼盼', '咪小窝'];
-    function code(id, brand) {
-        if (!id) return '';
-        const mard = palette[id].id;
-        if (brand === 'MARD') return mard;
-        const other = getColorCodeBySystem(mard, brand);
-        return other && other !== '-' ? other : 'M-' + mard;
+    const grid = typeof module === 'undefined' ? BeadGrid : require('./grid.js');
+    const colors = typeof module === 'undefined' ? BeadColors : require('./colors.js');
+    const { palette, ids, byCode, systems, code, ink } = colors;
+    const maxSide = 8192;
+    const maxPixels = 16_000_000;
+
+    function validImage(w, h) {
+        return Number.isInteger(w) && Number.isInteger(h) &&
+            w > 0 && h > 0 && w <= maxSide && h <= maxSide && w * h <= maxPixels;
     }
     function canvas(w, h) {
-        if (!(w > 0 && h > 0 && w <= 8192 && h <= 8192 && w * h <= 16000000)) throw Error('imageLimit');
+        if (!validImage(w, h)) throw Error('imageLimit');
         return Object.assign(document.createElement('canvas'), { width: w, height: h });
     }
     async function decode(url) {
@@ -45,9 +44,11 @@ const BeadFiles = (() => {
             h: p.h,
             brand: p.brand,
             size: p.size,
-            done: p.done,
+            done: [...p.done],
+            doneColors: Object.fromEntries(Object.entries(p.doneColors).map(([board, colors]) =>
+                [board, colors.map((id) => palette[id].id)])),
             source: p.source ? pngs.get(p.source) : null,
-            config: p.config,
+            config: p.config && { ...p.config, pins: (p.config.pins || []).map((id) => palette[id].id) },
             allowed: p.allowed.map((i) => palette[i].id),
             cells: Array.from(p.cells, (i) => (i ? palette[i].id : null)),
             locked: Array.from(p.locked),
@@ -57,11 +58,12 @@ const BeadFiles = (() => {
         function check(ok) {
             if (!ok) throw Error('badProject');
         }
+        check(data && typeof data === 'object');
         const { version, name, w, h, brand, size, done, source, allowed, cells, locked, config } = data;
         const list = (a, n, test) => Array.isArray(a) && a.length === n && a.every(test);
         check(
             version === 1 &&
-                BeadGrid.valid(w, h) &&
+                grid.valid(w, h) &&
                 systems.includes(brand) &&
                 typeof name === 'string' &&
                 name.length <= 100 &&
@@ -85,25 +87,46 @@ const BeadFiles = (() => {
             list(cells, w * h, (s) => s === null || byCode.has(s)) &&
                 list(locked, w * h, (v) => v === 0 || v === 1)
         );
+        const { doneColors: partial = {} } = data;
+        check(partial && typeof partial === 'object' && !Array.isArray(partial));
+        const doneColors = {}, completed = new Set(done);
+        const pieces = grid.boards(w, h, size);
+        for (const [key, codes] of Object.entries(partial)) {
+            const index = Number(key);
+            check(String(index) === key && Number.isInteger(index) && index >= 0 && index < count &&
+                !completed.has(index) && Array.isArray(codes) && codes.length > 0 && codes.length <= ids.length);
+            const piece = pieces[index], used = new Set();
+            for (let y = piece.y; y < piece.y + piece.h; y++)
+                for (let x = piece.x; x < piece.x + piece.w; x++) {
+                    const id = cells[y * w + x];
+                    if (id) used.add(id);
+                }
+            check(codes.every((id) => used.has(id)) && new Set(codes).size === codes.length && codes.length < used.size);
+            doneColors[key] = codes.map((id) => byCode.get(id));
+        }
         check(source === null || (typeof source === 'string' && source.startsWith('data:image/png;base64,')));
-        const image = source ? await decode(source) : null;
-        if (image) {
-            pngs.set(image, source);
+        let image = null;
+        let settings = null;
+        if (source) {
+            // Validate cheap metadata before decoding the embedded PNG.
+            check(config?.grid);
             const { grid: g, kind, method, limit, clean } = config;
             check(
                 ['pixel', 'photo', 'chart'].includes(kind) && ['average', 'center', 'dominant'].includes(method)
             );
             check(Number.isInteger(limit) && limit >= 0 && limit <= ids.length && typeof clean === 'boolean');
-            check(
-                BeadGrid.valid(g.cols, g.rows) &&
-                    [g.dx, g.dy, g.ox, g.oy].every(Number.isFinite) &&
-                    g.dx > 0 &&
-                    g.dy > 0 &&
-                    g.dx <= 8192 &&
-                    g.dy <= 8192 &&
-                    Math.abs(g.ox) <= image.width &&
-                    Math.abs(g.oy) <= image.height
-            );
+            const { strategy = 'rgb', pins = [], correct = false } = config;
+            check(['rgb', 'perceptual'].includes(strategy) && typeof correct === 'boolean' &&
+                Array.isArray(pins) && pins.length <= (limit || ids.length) &&
+                pins.every((id) => byCode.has(id)) && new Set(pins).size === pins.length);
+            const { cols, rows, dx, dy, ox, oy } = g;
+            check(grid.valid(cols, rows) && [dx, dy, ox, oy].every(Number.isFinite) &&
+                dx > 0 && dy > 0 && dx <= maxSide && dy <= maxSide);
+            image = await decode(source);
+            check(Math.abs(ox) <= image.width && Math.abs(oy) <= image.height);
+            pngs.set(image, source);
+            settings = { kind, method, limit, clean, grid: { cols, rows, dx, dy, ox, oy },
+                strategy, correct, pins: pins.map((id) => byCode.get(id)) };
         } else check(config === null);
         return {
             name,
@@ -112,24 +135,45 @@ const BeadFiles = (() => {
             brand,
             size,
             done: [...new Set(done)],
+            doneColors,
             source: image,
-            config,
+            config: settings,
             allowed: [...new Set(allowed.map((s) => byCode.get(s)))],
             cells: Uint16Array.from(cells, (s) => byCode.get(s) || 0),
             locked: Uint8Array.from(locked),
         };
     }
+    // A transient failure must not permanently disable saving for the tab.
     let connection;
+    function openDatabase() {
+        if (connection) return connection;
+        const opening = new Promise((resolve, reject) => {
+            const request = indexedDB.open('perler-workshop', 1);
+            request.onupgradeneeded = () => request.result.createObjectStore('projects');
+            request.onerror = () => reject(request.error);
+            request.onblocked = () => reject(Error('noSave'));
+            request.onsuccess = () => {
+                const db = request.result;
+                if (connection !== opening) {
+                    db.close();
+                    return;
+                }
+                db.onclose = db.onversionchange = () => {
+                    if (connection === opening) connection = null;
+                    db.close();
+                };
+                resolve(db);
+            };
+        });
+        connection = opening;
+        opening.catch(() => {
+            if (connection === opening) connection = null;
+        });
+        return opening;
+    }
+
     async function local(project) {
-        if (!connection)
-            connection = new Promise((resolve, reject) => {
-                const request = indexedDB.open('perler-workshop', 1);
-                request.onupgradeneeded = () => request.result.createObjectStore('projects');
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
-                request.onblocked = () => reject(Error('noSave'));
-            });
-        const db = await connection;
+        const db = await openDatabase();
         return new Promise((resolve, reject) => {
             const tx = db.transaction('projects', project ? 'readwrite' : 'readonly');
             const store = tx.objectStore('projects');
@@ -151,25 +195,16 @@ const BeadFiles = (() => {
     }
     function csv(p) {
         const rows = [['MARD', 'System', 'Code', 'HEX', 'Count']];
-        for (const [id, count] of BeadGrid.stats(p.cells))
+        for (const [id, count] of grid.stats(p.cells))
             rows.push([palette[id].id, p.brand, code(id, p.brand), palette[id].hex, count]);
         download(
             new Blob(['\uFEFF' + rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }),
             p.name + '.csv'
         );
     }
-    function part(p, rect) {
-        const { x, y, w, h } = rect;
-        const cells = new Uint16Array(w * h);
-        for (let j = 0; j < h; j++) {
-            const start = (j + y) * p.w + x;
-            cells.set(p.cells.subarray(start, start + w), j * w);
-        }
-        return { ...p, x, y, w, h, cells };
-    }
-    function ink(id) {
-        const { r, g, b } = palette[id].rgb;
-        return r * 0.299 + g * 0.587 + b * 0.114 < 143 ? '#ffffff' : '#211930';
-    }
-    return { palette, ids, systems, code, canvas, readImage, pack, unpack, local, save, csv, download, part, ink };
+    return {
+        palette, ids, systems, code, ink, part: grid.part, validImage, maxSide,
+        canvas, readImage, pack, unpack, local, save, csv, download,
+    };
 })();
+if (typeof module !== 'undefined') module.exports = BeadFiles;

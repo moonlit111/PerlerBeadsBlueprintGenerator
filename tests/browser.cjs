@@ -100,6 +100,219 @@ async function testAppearance(browser) {
     await page.close();
 }
 
+async function testPrompts(browser) {
+    const page = await browser.newPage({ hasTouch: true, viewport: { width: 932, height: 710 } });
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.context().setOffline(true);
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (text) => { window.copied = text; } },
+        });
+    });
+    const el = (selector) => page.locator(selector);
+    const click = (selector) => el(selector).click();
+    const copied = () => page.evaluate(() => window.copied);
+    const select = async (button, ids) => {
+        await click(button);
+        await page.getByRole('button', { name: '取消全选', exact: true }).first().click();
+        for (const id of ids) await click('#colorSelectList [data-id="' + id + '"]');
+        await click('#dialogActions .gold');
+    };
+    await page.goto(url);
+    await page.waitForFunction(() => !document.body.inert);
+    await click('#copyPromptBtn');
+    const initial = await copied();
+    assert.equal(initial.match(/#[0-9A-F]{6}/g).length, 291);
+    assert.ok(await el('#undoBtn').isDisabled());
+    await select('#managePaletteBtn', [1, 8]);
+    await click('#copyPromptBtn');
+    const restricted = await copied();
+    assert.match(restricted, /A1=#FAF4C8 A8=#FFDA45/);
+    assert.equal(restricted.match(/#/g).length, 2);
+    await click('#undoBtn');
+    await click('#copyPromptBtn');
+    assert.equal(await copied(), initial);
+    await click('#redoBtn');
+    await click('[data-ws=generation]');
+    await click('[data-preset="29"]');
+    await el('#draftBrand').selectOption('COCO');
+    await select('#selectColorsBtnTop', [2, 8, 10]);
+    await el('#limit').fill('1');
+    await click('#copyDraftPromptBtn');
+    const draft = await copied();
+    assert.match(draft, /29 列 × 26 行/);
+    assert.match(draft, /单色剪影/);
+    assert.match(draft, /E01=#FFFFD5 E08=#FFDA45 D07=#F77C31/);
+    await el('#limit').fill('292');
+    await click('#copyDraftPromptBtn');
+    assert.equal(await copied(), draft);
+    assert.match(await el('#toast').textContent(), /291/);
+    await el('#limit').fill('1');
+    await click('[data-ws=editing]');
+    await click('#copyPromptBtn');
+    assert.equal(await copied(), restricted);
+    await click('[data-ws=generation]');
+    await click('#copyDraftPromptBtn + button');
+    await el('#promptInput').fill('抱着草莓的小水獭');
+    const preview = await el('#promptText').inputValue();
+    assert.match(preview, /抱着草莓的小水獭/);
+    assert.doesNotMatch(preview, /在这里填写/);
+    await click('#dialogActions .gold');
+    assert.equal(await copied(), preview);
+    await click('#cancelDraft');
+    await page.setViewportSize({ width: 320, height: 648 });
+    await page.evaluate(() => {
+        navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+    });
+    await el('#mobileToggle').tap();
+    await el('#copyPromptBtn').tap();
+    assert.equal(await el('#promptText').inputValue(), restricted);
+    assert.ok(await el('#promptText').evaluate((area) =>
+        area.selectionStart === 0 && area.selectionEnd === area.value.length && area.getBoundingClientRect().right <= innerWidth
+    ));
+    await click('#closeModal');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await click('#mobileToggle');
+    await click('#copyPromptBtn');
+    assert.equal(await el('#promptText').inputValue(), restricted);
+    assert.deepEqual(errors, []);
+    console.log('Offline prompt copy, draft isolation, undo, preview and mobile fallback passed');
+    await page.close();
+}
+
+async function testProjectLifecycle(browser) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+    page.setDefaultTimeout(7000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const el = (selector) => page.locator(selector);
+    const click = (selector) => el(selector).click();
+    const ok = () => click('#dialogActions .gold');
+    const saved = async () => {
+        await page.waitForFunction(() => document.querySelector('#saved').textContent === i18n.t('saved'));
+        return page.evaluate(() => BeadFiles.local());
+    };
+    const preview = () => page.waitForFunction(() => !document.querySelector('#applyPixelGridBtn').disabled);
+    const language = async (name) => {
+        await click('#languageBtn');
+        await page.getByRole('button', { name, exact: true }).click();
+    };
+    // Simulate an initial storage failure. A later edit must retry without reloading.
+    await page.addInitScript(() => {
+        const open = indexedDB.open.bind(indexedDB);
+        indexedDB.open = (...args) => {
+            indexedDB.open = open;
+            throw Error('Transient error');
+        };
+    });
+    await page.goto(url);
+    await page.waitForFunction(() => !document.body.inert);
+    assert.equal(await el('#saved').textContent(), '未自动保存');
+    await click('[data-ws=generation]');
+    await preview();
+    await language('English');
+    assert.equal(await el('#saved').textContent(), 'Not saved');
+    assert.match(await el('#draftInfo').textContent(), /Colors/);
+    assert.equal(await el('#mainCanvas').getAttribute('aria-label'), 'Bead pattern');
+    await language('日本語');
+    await language('繁體中文（臺灣）');
+    await language('繁體中文（香港）');
+    await language('简体中文');
+    await el('#limit').fill('292');
+    await page.waitForFunction(() => document.querySelector('#draftInfo').textContent.includes('291'));
+    assert.ok(await el('#applyPixelGridBtn').isDisabled());
+    await el('#limit').fill('0');
+    await preview();
+    await click('[data-ws=editing]');
+    await click('#rename');
+    await el('#content input').fill('进度测试');
+    await ok();
+    await el('#colorSystem').selectOption('COCO');
+    await click('[data-ws=build]');
+    await el('#boardSize').fill('20');
+    await el('#boardSize').press('Enter');
+    await click('#complete');
+    const before = await saved();
+    assert.equal(before.size, 20);
+    assert.deepEqual(before.done, [0]);
+    await click('[data-ws=generation]');
+    assert.equal(await el('#draftBrand').inputValue(), 'COCO');
+    await click('#applyPixelGridBtn');
+    await ok();
+    assert.deepEqual(await saved(), before);
+
+    // A completed board changes only after the stroke commits. Undo restores progress.
+    const rect = await el('#mainCanvas').boundingBox();
+    await page.mouse.click(rect.x + rect.width / 2 - 180, rect.y + rect.height / 2 - 180);
+    assert.deepEqual((await saved()).done, []);
+    await click('#undoBtn');
+    assert.deepEqual(await saved(), before);
+    const download = page.waitForEvent('download');
+    await page.keyboard.press('Control+s');
+    const file = await download;
+    assert.equal(file.suggestedFilename(), '进度测试.beads.json');
+    const buffer = await readFile(await file.path());
+    assert.deepEqual(JSON.parse(buffer.toString()), before);
+    await el('#projectInput').setInputFiles({
+        name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}'),
+    });
+    await el('#toast').waitFor({ state: 'visible' });
+    assert.match(await el('#toast').textContent(), /原图纸已保留/);
+    assert.deepEqual(await saved(), before);
+    await click('#redoBtn');
+    assert.deepEqual((await saved()).done, []);
+    await el('#projectInput').setInputFiles({
+        name: file.suggestedFilename(), mimeType: 'application/json', buffer,
+    });
+    await ok();
+    assert.deepEqual(await saved(), before);
+    assert.ok(await el('#undoBtn').isDisabled());
+    await click('[data-ws=generation]');
+    await click('[data-preset="29"]');
+    await click('#rotateRightBtn');
+    await click('#undoImageBtn');
+    await preview();
+    assert.equal(await el('#pixelGridCols').inputValue(), '29');
+    assert.equal(await el('#pixelGridRows').inputValue(), '26');
+    await click('#cropBtn');
+    const canvas = await el('#mainCanvas').boundingBox();
+    const x = canvas.x + canvas.width / 2, y = canvas.y + canvas.height / 2;
+    await page.mouse.move(x - 90, y - 90);
+    await page.mouse.down();
+    await page.mouse.move(x + 90, y + 90);
+    await page.mouse.up();
+    await click('#confirmCropBtn');
+    await preview();
+    assert.ok(Number(await el('#pixelGridCols').inputValue()) < 29);
+    await click('#cancelDraft');
+    assert.deepEqual(await saved(), before);
+    await click('[data-ws=identify]');
+    await click('#mainCanvas');
+    assert.match(await el('#pickedColorInfo').textContent(), /^#[0-9A-F]{6}$/);
+    assert.equal(await el('#similarColorsList button').count(), 10);
+    await el('#similarColorsList button').first().click();
+    assert.equal(await el('#workspace').getAttribute('data-mode'), 'editing');
+    await click('[data-tab=all]');
+    const firstColor = el('#paletteUsed .swatch').first();
+    await firstColor.click();
+    assert.ok(await firstColor.evaluate((button) => document.activeElement === button));
+    assert.equal(await firstColor.getAttribute('aria-pressed'), 'true');
+    await click('#managePaletteBtn');
+    await el('#colorSelectList .swatch').first().click();
+    await ok();
+    const restricted = await saved();
+    assert.equal(restricted.allowed.length, before.allowed.length - 1);
+    assert.deepEqual(restricted.cells, before.cells);
+    await click('#undoBtn');
+    assert.deepEqual(await saved(), before);
+    assert.deepEqual(errors, []);
+    console.log('Storage retry, five languages, draft isolation, board progress and project round-trip passed');
+    await page.close();
+}
+
 async function run(browser) {
     const page = await browser.newPage({ hasTouch: true, viewport: { width: 1440, height: 900 } });
     const errors = [];
@@ -193,6 +406,21 @@ async function run(browser) {
     await click('#dialogActions button:has-text("PDF")');
     assert.equal(await el('#print canvas').count(), 4);
     assert.equal(await el('#print p').count(), 15);
+    await page.emulateMedia({ media: 'print' });
+    assert.ok(await el('#workspace').isHidden());
+    assert.ok(await el('#print').isVisible());
+    await page.emulateMedia({ media: 'screen' });
+    await click('#exportBtn');
+    await click('#dialogActions button:has-text("打印当前板")');
+    assert.equal(await el('#print canvas').count(), 1);
+    assert.match(await el('#print h3').first().textContent(), /#2 \/ 4/);
+    await click('#statsBtn');
+    const csv = page.waitForEvent('download');
+    await click('#dialogActions .gold');
+    const rows = (await readFile(await (await csv).path(), 'utf8')).trim().split(/\r?\n/);
+    assert.equal(rows.shift(), 'MARD,System,Code,HEX,Count');
+    assert.equal(rows.reduce((sum, row) => sum + Number(row.split(',').at(-1)), 0), 464);
+    await click('#closeModal');
     await click('[data-ws=editing]');
     await click('#blankBtn');
     await ok();
@@ -211,11 +439,207 @@ async function run(browser) {
     console.log('Browser checks passed');
 }
 
+async function testNewWorkflows(browser) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    page.setDefaultTimeout(7000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.context().setOffline(true);
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (text) => { window.copied = text; } },
+        });
+    });
+    const el = (selector) => page.locator(selector);
+    const click = (selector) => el(selector).click();
+    const ok = () => click('#dialogActions .gold');
+    const preview = () => page.waitForFunction(() => !document.querySelector('#applyPixelGridBtn').disabled);
+    const saved = async () => {
+        await page.waitForFunction(() => document.querySelector('#saved').textContent === '已保存');
+        return page.evaluate(() => BeadFiles.local());
+    };
+
+    await page.goto(url);
+    await page.waitForFunction(() => !document.body.inert);
+
+    // 1. Perceptual matching, comparison modal, diff review bar, pins and undo.
+    await click('[data-ws=generation]');
+    await preview();
+    await el('#limit').fill('12');
+    await preview();
+    await click('#compareColors');
+    assert.equal(await el('.compareCard').count(), 2);
+    assert.ok(await el('#showDifferences').isEnabled());
+    await click('#showDifferences');
+    assert.ok(await el('#reviewBar').isVisible());
+    const firstMark = await el('#reviewText').textContent();
+    assert.match(firstMark, /差异格 1\/.*→/);
+    await click('#nextMark');
+    assert.notEqual(await el('#reviewText').textContent(), firstMark);
+    await page.keyboard.press('Escape');
+    assert.ok(await el('#reviewBar').isHidden());
+
+    await click('#compareColors');
+    await click('.compareCard[data-choice=perceptual]');
+    await preview();
+    assert.equal(await el('[data-strategy=perceptual]').getAttribute('aria-pressed'), 'true');
+    await click('#pinColors');
+    await click('#colorSelectList [data-id="1"]');
+    await ok();
+    await preview();
+    assert.match(await el('#pinColors').textContent(), /· 1$/);
+    await click('#applyPixelGridBtn');
+    await ok();
+    const perceptualSaved = await saved();
+    assert.equal(perceptualSaved.config.strategy, 'perceptual');
+    assert.deepEqual(perceptualSaved.config.pins, ['A1']);
+    await click('#undoBtn');
+    assert.equal((await saved()).config.strategy, 'rgb');
+
+    // 2. Edit inspection + drifted pixel art import + local grid correction.
+    await click('#inspectEdit');
+    assert.ok(await el('[data-issue=detached]').isEnabled());
+    await click('[data-issue=detached]');
+    assert.ok(await el('#reviewBar').isVisible());
+    assert.match(await el('#reviewText').textContent(), /主图以外的格子 1\//);
+    await click('#stopReview');
+    assert.ok(await el('#reviewBar').isHidden());
+
+    const driftedPng = await page.evaluate(() => {
+        const c = BeadFiles.canvas(40, 20);
+        const pen = c.getContext('2d');
+        for (let y = 0; y < 20; y++) {
+            const inset = y < 10 ? 4 : 0;
+            for (let x = 0; x < 40; x++) {
+                if (x < 10 + inset || x >= 20 - inset) {
+                    pen.fillStyle = '#ffffff';
+                    pen.fillRect(x, y, 1, 1);
+                }
+            }
+        }
+        return c.toDataURL().split(',')[1];
+    });
+    await page.setInputFiles('#imageInput', {
+        name: 'drifted.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(driftedPng, 'base64'),
+    });
+    await preview();
+    await click('#advanced summary');
+    await el('#gridColsInput').fill('10');
+    await el('#gridRowsInput').fill('10');
+    await el('#gridOffsetXInput').fill('0');
+    await el('#gridOffsetYInput').fill('0');
+    await click('#applyGridSettingsBtn');
+    await preview();
+    assert.match(await el('#draftInfo').textContent(), /疑似错位格 3/);
+    await click('#inspectDraft');
+    assert.ok(await el('[data-issue=drift]').isEnabled());
+    await click('[data-issue=drift]');
+    assert.equal(await el('#viewLabel').textContent(), '原图');
+    await click('#stopReview');
+    await el('#correctGrid').check();
+    await preview();
+    await click('#applyPixelGridBtn');
+    await ok();
+    const corrected = await saved();
+    assert.equal(corrected.config.correct, true);
+    assert.equal(corrected.cells[1], null);
+
+    // 3. Per-board color progress, partial edit invalidation and legacy v1 import.
+    const twoBoard = await page.evaluate(() => {
+        const p = BeadProject.create('two-boards', 10, 5, [1, 2, 3]);
+        p.size = 5;
+        p.cells[0] = 1;
+        p.cells[1] = 2;
+        p.cells[2] = 3;
+        p.cells[5] = 1;
+        p.cells[6] = 2;
+        return BeadFiles.pack(p);
+    });
+    // Strip new fields to verify legacy v1 project compatibility.
+    const legacy = { ...twoBoard, done: [1] };
+    delete legacy.doneColors;
+    await el('#projectInput').setInputFiles({
+        name: 'legacy.beads.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(legacy)),
+    });
+    await ok();
+    const restoredLegacy = await saved();
+    assert.deepEqual(restoredLegacy.done, [1]);
+    assert.deepEqual(restoredLegacy.doneColors, {});
+
+    await click('[data-ws=build]');
+    assert.match(await el('#colorProgress').textContent(), /0 \/ 3/);
+    assert.ok(await el('#finishColor').isDisabled());
+    assert.equal(await el('#finishColor svg').count(), 1);
+    await click('#nextColor');
+    assert.ok(await el('#finishColor').isEnabled());
+    const selectedCode = await el('#boardColor').inputValue();
+    assert.notEqual(selectedCode, '0');
+    await click('#finishColor');
+    assert.match(await el('#colorProgress').textContent(), /1 \/ 3/);
+    assert.equal(await el('#finishColor svg').count(), 1);
+    assert.match(await el('#finishColor').textContent(), /取消此色完成/);
+    assert.equal(await el('#paletteUsed .swatch.finished').count(), 1);
+    const partialSaved = await saved();
+    assert.equal(partialSaved.doneColors['0'].length, 1);
+    assert.deepEqual(partialSaved.done, [1]);
+
+    // 4. Personal color cards, stock, shortage order and local-only persistence.
+    await click('[data-ws=editing]');
+    await click('#supplies');
+    await click('.cards summary');
+    await el('#cardName').fill('测试色卡');
+    await click('#saveCard');
+    assert.match(await el('.cards').textContent(), /测试色卡 · MARD · 3/);
+    assert.ok(await el('#copyOrder').isDisabled());
+    await el('#stock-A1').fill('0');
+    await el('#stock-A2').fill('50');
+    // Leave A3 blank (unknown): only A1 should appear in the copied order.
+    await el('#packSize').fill('100');
+    assert.ok(await el('#copyOrder').isEnabled());
+    await click('#copyOrder');
+    const orderText = await page.evaluate(() => window.copied);
+    assert.equal(orderText, 'MARD · 每包颗数 100\nA1 × 1 包');
+    await click('#closeModal');
+
+    // Reload and verify localStorage kept cards/stock while project export excludes them.
+    await page.reload();
+    await page.waitForFunction(() => !document.body.inert);
+    const afterReload = await saved();
+    assert.equal(afterReload.cards, undefined);
+    assert.equal(afterReload.stock, undefined);
+    assert.deepEqual(afterReload.doneColors, partialSaved.doneColors);
+
+    await click('#supplies');
+    assert.equal(await el('#stock-A1').inputValue(), '0');
+    assert.equal(await el('#stock-A3').inputValue(), '');
+    await click('.cards summary');
+    await el('.cards .useCard').click();
+    assert.ok(await el('#modal').isHidden());
+    await click('#supplies');
+    await click('.cards summary');
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.locator('.cards button', { hasText: '删除' }).click();
+    assert.doesNotMatch(await el('.cards').textContent(), /测试色卡/);
+    await click('#closeModal');
+
+    assert.deepEqual(errors, []);
+    console.log('Perceptual compare, inspection/drift, per-color build progress and supplies passed');
+    await page.close();
+}
+
 (async () => {
     const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
     try {
         await testAppearance(browser);
+        await testPrompts(browser);
         await run(browser);
+        await testProjectLifecycle(browser);
+        await testNewWorkflows(browser);
     } finally {
         await browser.close();
     }
