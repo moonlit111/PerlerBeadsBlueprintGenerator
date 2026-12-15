@@ -53,12 +53,13 @@ async function testAppearance(browser) {
     for (const name of allSkins) {
         await choose(name);
         boards.add(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--board').trim()));
+        scenes.add(await el('#scenery').evaluate((canvas) => canvas.toDataURL()));
         await click('#themeToggle');
         boards.add(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--board').trim()));
         scenes.add(await el('#scenery').evaluate((canvas) => canvas.toDataURL()));
         assert.ok(await el('#undoBtn').isDisabled());
     }
-    assert.equal(scenes.size, 6);
+    assert.equal(scenes.size, 12);
     assert.equal(boards.size, 12);
     assert.equal(await exportHash(), reference);
     // Verify cell fills never bleed across snapped grid seams at fractional zoom.

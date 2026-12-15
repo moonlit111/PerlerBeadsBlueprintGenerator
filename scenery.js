@@ -5,12 +5,16 @@ const StudioScenery = (() => {
     const scenes = new WeakMap();
 
     function drawCustom(canvas, ctx, skin, night, w, h) {
-        const src = typeof STUDIO_SCENES !== 'undefined' ? STUDIO_SCENES[skin] : null;
+        const scenesMap = typeof STUDIO_SCENES !== 'undefined' ? STUDIO_SCENES : null;
+        const nightKey = `${skin}-night`;
+        const dedicatedNight = night && !!scenesMap?.[nightKey];
+        const key = dedicatedNight ? nightKey : skin;
+        const src = scenesMap?.[key];
         if (!src) return false;
-        if (!loaded.has(skin)) {
+        if (!loaded.has(key)) {
             const image = new Image();
             const waiting = new Set();
-            loaded.set(skin, { image, waiting });
+            loaded.set(key, { image, waiting });
             image.onload = () => {
                 for (const target of waiting) {
                     const s = scenes.get(target);
@@ -21,7 +25,7 @@ const StudioScenery = (() => {
             image.onerror = () => waiting.clear();
             image.src = src;
         }
-        const { image, waiting } = loaded.get(skin);
+        const { image, waiting } = loaded.get(key);
         if (!image.complete) {
             waiting.add(canvas);
             return false;
@@ -34,7 +38,7 @@ const StudioScenery = (() => {
         ctx.save();
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(image, dx, dy, dw, dh);
-        if (night) {
+        if (night && !dedicatedNight) {
             ctx.fillStyle = 'rgba(14, 18, 44, 0.42)';
             ctx.fillRect(0, 0, w, h);
         }
@@ -44,7 +48,7 @@ const StudioScenery = (() => {
 
     function paint(canvas, skin, night, thumbnail = false) {
         scenes.set(canvas, { skin, night, thumbnail });
-        const hasCustom = typeof STUDIO_SCENES !== 'undefined' && !!STUDIO_SCENES[skin];
+        const hasCustom = typeof STUDIO_SCENES !== 'undefined' && !!(STUDIO_SCENES[skin] || (night && STUDIO_SCENES[`${skin}-night`]));
         const scale = hasCustom
             ? 1
             : thumbnail

@@ -7,7 +7,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const dir = path.join(root, 'assets', 'themes');
 const out = path.join(root, 'scenery-assets.js');
-const ids = ['sv-spring', 'sv-beach', 'sv-autumn', 'sv-winter', 'sv-mines', 'sv-island'];
+const bases = ['sv-spring', 'sv-beach', 'sv-autumn', 'sv-winter', 'sv-mines', 'sv-island'];
+const ids = bases.flatMap((id) => [id, `${id}-night`]);
 const mimes = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
 
 const entries = [];
