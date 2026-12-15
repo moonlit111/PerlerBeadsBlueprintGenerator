@@ -140,7 +140,7 @@ const messages = {
     'sv-spring': ["春日花谷", "Spring Meadow", "春日花谷", "春の花の谷"],
     'sv-beach': ["鹈鹕海湾", "Pelican Bay", "鵜鶘海灣", "ペリカン湾"],
     'sv-autumn': ["枫叶丰收", "Autumn Harvest", "楓葉豐收", "紅葉の収穫祭"],
-    'sv-winter': ["雪夜星村", "Snowy Starlight", "雪夜星村", "雪夜の星村"],
+    'sv-winter': ["冬日雪谷", "Snowy Valley", "冬日雪谷", "冬の雪谷"],
     'sv-mines': ["晶洞矿井", "Crystal Mines", "晶洞礦井", "水晶の鉱山"],
     'sv-island': ["姜岛火山", "Ginger Volcano", "薑島火山", "ジンジャー火山"],
     dayNight: ["切换昼夜", "Toggle day and night", "切換晝夜", "昼夜を切り替え"],
