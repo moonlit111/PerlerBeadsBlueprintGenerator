@@ -1,55 +1,70 @@
-// Original landscapes in low-resolution pixels. Each scene sits behind the editor
-// and is redrawn only on layout or appearance changes, never on brush strokes.
+// Six Stardew-inspired pixel-art scenes behind the workspace. Uses packed custom images
+// from STUDIO_SCENES when present, with low-res procedural pixel landscapes as fallback.
 const StudioScenery = (() => {
     const loaded = new Map();
     const scenes = new WeakMap();
-    function asset(canvas, ctx, key, x, y, maxWidth, maxHeight, opacity = 1) {
-        const src = typeof STUDIO_ASSETS !== 'undefined' ? STUDIO_ASSETS[key] : null;
-        if (!src) return;
-        if (!loaded.has(key)) {
+
+    function drawCustom(canvas, ctx, skin, night, w, h) {
+        const src = typeof STUDIO_SCENES !== 'undefined' ? STUDIO_SCENES[skin] : null;
+        if (!src) return false;
+        if (!loaded.has(skin)) {
             const image = new Image();
             const waiting = new Set();
-            loaded.set(key, { image, waiting });
+            loaded.set(skin, { image, waiting });
             image.onload = () => {
                 for (const target of waiting) {
-                    const scene = scenes.get(target);
-                    if (scene && target.isConnected) paint(target, scene.skin, scene.night, scene.thumbnail);
+                    const s = scenes.get(target);
+                    if (s && target.isConnected) paint(target, s.skin, s.night, s.thumbnail);
                 }
                 waiting.clear();
             };
             image.onerror = () => waiting.clear();
             image.src = src;
         }
-        const { image, waiting } = loaded.get(key);
+        const { image, waiting } = loaded.get(skin);
         if (!image.complete) {
             waiting.add(canvas);
-            return;
+            return false;
         }
-        if (!image.naturalWidth) return;
-        const scale = Math.min(maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
-        const width = image.naturalWidth * scale;
-        const height = image.naturalHeight * scale;
+        if (!image.naturalWidth) return false;
+        const iw = image.naturalWidth, ih = image.naturalHeight;
+        const scale = Math.max(w / iw, h / ih);
+        const dw = Math.ceil(iw * scale), dh = Math.ceil(ih * scale);
+        const dx = Math.round((w - dw) / 2), dy = Math.round((h - dh) / 2);
         ctx.save();
-        ctx.globalAlpha = opacity;
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(image, Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+        ctx.drawImage(image, dx, dy, dw, dh);
+        if (night) {
+            ctx.fillStyle = 'rgba(14, 18, 44, 0.42)';
+            ctx.fillRect(0, 0, w, h);
+        }
         ctx.restore();
+        return true;
     }
+
     function paint(canvas, skin, night, thumbnail = false) {
         scenes.set(canvas, { skin, night, thumbnail });
-        const scale = thumbnail ? Math.max(1, canvas.clientHeight / 56) : Math.max(2, Math.min(4, Math.round(canvas.clientHeight / 240)));
+        const hasCustom = typeof STUDIO_SCENES !== 'undefined' && !!STUDIO_SCENES[skin];
+        const scale = hasCustom
+            ? 1
+            : thumbnail
+              ? Math.max(1, canvas.clientHeight / 56)
+              : Math.max(2, Math.min(4, Math.round(canvas.clientHeight / 240)));
         const w = Math.round(canvas.clientWidth / scale);
         const h = Math.round(canvas.clientHeight / scale);
         if (!w || !h) return;
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d');
+        if (hasCustom && drawCustom(canvas, ctx, skin, night, w, h)) return;
+
         const round = Math.round;
         const color = (day, dark) => (night ? dark : day);
         let seed = 7123;
+        for (let i = 0; i < skin.length; i++) seed = (seed * 31 + skin.charCodeAt(i)) % 2147483647;
         function random(max) {
             seed = (seed * 16807) % 2147483647;
-            return Math.floor(seed * max / 2147483647);
+            return Math.floor((seed * max) / 2147483647);
         }
         function rect(x, y, width, height, fill) {
             ctx.fillStyle = fill;
@@ -72,48 +87,36 @@ const StudioScenery = (() => {
                     if (colors[row[i]]) rect(x + i, y + j, 1, 1, colors[row[i]]);
             });
         }
-        function stars() {
-            for (let i = 0; i < w * h / 420; i++) {
-                const x = random(w), y = random(h * 0.68);
-                if (i % 10 === 0) {
-                    rect(x - 1, y, 3, 1, '#fff6d999');
-                    rect(x, y - 1, 1, 3, '#fff6d999');
+        function stars(density = 420, tint = '#ffffe8', maxY = 0.68) {
+            for (let i = 0; i < (w * h) / density; i++) {
+                const x = random(w), y = random(h * maxY);
+                if (i % 9 === 0) {
+                    rect(x - 1, y, 3, 1, tint + '88');
+                    rect(x, y - 1, 1, 3, tint + '88');
                 }
-                rect(x, y, 1, 1, '#ffffe8');
+                rect(x, y, 1, 1, tint);
             }
         }
-        function sky(stops, square = false) {
-            gradient(0, h, night ? ['#19224a', '#55518b', '#d28b94'] : stops);
+        function sky(stops, nightStops = ['#19224a', '#4a4680', '#b87d92']) {
+            gradient(0, h, night ? nightStops : stops);
             if (night) stars();
             const r = thumbnail ? 5 : 10, x = w - r * 2 - 5, y = round(h * 0.15);
             const light = night ? '#fff8da' : '#fff2a5';
-            if (square) {
-                rect(x - r, y - r, 2 * r, 2 * r, light);
-                rect(x - r + 2, y - r + 2, 2 * r - 4, 2 * r - 4, '#ffffec');
-            } else {
-                disk(x, y, r + 4, '#fff1ab32');
-                disk(x, y, r + 1, '#fff2ad65');
-                disk(x, y, r, light);
-                if (night) disk(x + 3, y - 3, r - 1, '#2b2e5c');
-            }
+            disk(x, y, r + 4, '#fff1ab30');
+            disk(x, y, r + 1, '#fff2ad60');
+            disk(x, y, r, light);
+            if (night) disk(x + 3, y - 3, r - 1, nightStops[0]);
             for (let j = 0; j < (thumbnail ? 2 : 4); j++) {
-                const cy = round(h * (0.15 + j * 0.14));
-                for (let cx = j % 2 ? -25 : 1; cx < w; cx += 68 + random(44)) {
-                    if (Math.abs(cy-y)<r+6 && Math.abs(cx+15-x)<r+20) continue;
-                    const base = color('#fffcf0cf', '#bcafe53d');
-                    const shade = color('#e4f3fbd9', '#ac9fdc31');
+                const cy = round(h * (0.14 + j * 0.13));
+                for (let cx = j % 2 ? -22 : 2; cx < w; cx += 66 + random(42)) {
+                    if (Math.abs(cy - y) < r + 6 && Math.abs(cx + 15 - x) < r + 20) continue;
+                    const base = color('#fffcf0cf', '#bcafe538');
+                    const shade = color('#e4f3fbd4', '#ac9fdc2e');
                     const n = 18 + random(15);
                     rect(cx, cy, n, 2, shade);
                     rect(cx + 2, cy - 2, n - 6, 2, base);
-                    if (square) {
-                        rect(cx + 7, cy - 5, 13, 3, base);
-                        rect(cx + n + 4, cy + 3, 8, 2, shade);
-                    } else {
-                        rect(cx + 5, cy - 4, n - 13, 2, base);
-                        rect(cx + 9, cy - 6, 6, 2, base);
-                        rect(cx - 2, cy + 2, 12, 1, shade);
-                        rect(cx + n + 3, cy + 1, 6, 1, base);
-                    }
+                    rect(cx + 5, cy - 4, n - 12, 2, base);
+                    rect(cx + 9, cy - 6, 6, 2, base);
                 }
             }
         }
@@ -125,254 +128,266 @@ const StudioScenery = (() => {
             }
         }
         function flower(x, y, c) {
-            rect(x, y, 1, 5, '#459350');
+            rect(x, y, 1, 4, '#459350');
             rect(x - 1, y, 3, 1, c);
             rect(x, y - 1, 1, 3, c);
             rect(x, y, 1, 1, '#ffaf3b');
         }
-        function farm() {
-            sky(['#73c6eb', '#ffefba', '#ffcf88']);
+        function pineTree(x, y, size, trunk, shades, snow = false) {
+            rect(x, y - size, 2, size, trunk);
+            for (let i = 0; i < size - 3; i++) {
+                const half = Math.floor(i * 0.25 + (i % 6) * 0.42);
+                rect(x - half, y - size + i, 2 * half + 1, 1, shades[0]);
+                rect(x - half, y - size + i, half + 1, 1, shades[1]);
+                if (snow && i % 6 === 0) rect(x - half, y - size + i, 2 * half + 1, 1, color('#f2f8ff', '#a8c6e0'));
+                else if (i % 6 !== 5) rect(x - half, y - size + i, 1 + random(2), 1, shades[2]);
+            }
+        }
+        function leafyTree(x, y, size, trunk, shades) {
+            rect(x - 1, y - size, 3, size, trunk);
+            const r = Math.max(4, round(size * 0.52));
+            disk(x, y - size, r, shades[0]);
+            disk(x - 2, y - size - 2, round(r * 0.78), shades[1]);
+            disk(x - 3, y - size - 4, round(r * 0.48), shades[2]);
+        }
+        const cottage = [
+            '..............kkk....',
+            '..............krk....',
+            '........kkkkkkkrk....',
+            '.......kppppppppk....',
+            '......kpkrrrrrrrrk...',
+            '.....kpywkrrprrrprk..',
+            '....kpywwykrrrrrrrrk.',
+            '...kpywkkwykrrrrprrrk',
+            '..kpywwwwwwykkkkkkkkk',
+            '.kpyyyyyyyyykddddddk.',
+            '..kdwwwwwwwdkwwwywwk.',
+            '..kdwkddkwydkwkkkywk.',
+            '..kdwkbbkwydkwkbkywk.',
+            '..kdwkdbkwydkwkkkywk.',
+            '..kdwkdkkwydkyyyyyyk.',
+            '..kkkkkkkkkkkkkkkkkk.',
+        ];
+        function fence(y, post, rail) {
+            for (let x = -3; x < w; x += 10) {
+                rect(x, y + 4, 10, 2, '#5a3122');
+                rect(x, y + 3, 10, 1, rail);
+                rect(x, y, 3, 9, '#5a3122');
+                rect(x, y, 2, 7, post);
+                rect(x, y, 3, 1, '#ffdf9e');
+            }
+        }
+
+        function svSpring() {
+            sky(['#7ccaf0', '#d8f3ff', '#ffe2e8']);
             const floor = h - (thumbnail ? 8 : 22);
-            hills(h * .5, h * .095, 16, color('#94b6bc', '#514e7b'), 64);
-            hills(h * .58, h * .082, 22, color('#6fa6a0', '#35466b'), 25);
-            hills(h * .66, h * .07, 16, color('#5b9582', '#263e5d'), 80);
-            const pine = color(['#346d5b', '#4c8b57', '#7cb84b'], ['#152f41', '#1d4656', '#31626b']);
-            function fir(x, y, size) {
-                rect(x, y - size, 2, size, color('#965739','#412e42'));
-                for (let i = 0; i < size - 3; i++) {
-                    const width = Math.floor(i * 0.25 + (i % 6) * 0.42);
-                    rect(x - width, y - size + i, 2 * width + 1, 1, pine[0]);
-                    rect(x - width, y - size + i, width + 1, 1, pine[1]);
-                    if (i % 6 !== 5) rect(x - width, y - size + i, 1 + random(2), 1, pine[2]);
-                }
-            }
-            for (let x = -4; x < w + 10; x += 4 + random(7)) {
-                const y = round(h * .78 + 4 * Math.sin(x / 14));
-                fir(x, y, 6 + random(thumbnail ? 8 : 19));
-            }
-            hills(h * .775, 4, 16, color('#91bb50','#3e634e'), 38);
-            hills(h * .84, 4, 11, color('#cbdc68','#57744c'), 16);
-            rect(0, floor, w, h - floor, color('#9ec957','#34554b'));
-            for (let i = 0; i < w; i++) {
-                const y = floor + random(h - floor);
-                rect(random(w), y, random(3) + 1, 1, color(i % 2 ? '#bdd95e' : '#81b351', '#416855'));
-            }
-            if (!thumbnail) {
-                fir(1, floor, 46);
-                fir(w - 2, floor - 4, 38);
-            }
-            // Small timber cottage and a windmill on opposite edges of the valley.
-            const house = [
-                '..............kkk....',
-                '..............krk....',
-                '........kkkkkkkrk....',
-                '.......kppppppppk....',
-                '......kpkrrrrrrrrk...',
-                '.....kpywkrrprrrprk..',
-                '....kpywwykrrrrrrrrk.',
-                '...kpywkkwykrrrrprrrk',
-                '..kpywwwwwwykkkkkkkkk',
-                '.kpyyyyyyyyykddddddk.',
-                '..kdwwwwwwwdkwwwywwk.',
-                '..kdwkddkwydkwkkkywk.',
-                '..kdwkbbkwydkwkbkywk.',
-                '..kdwkdbkwydkwkkkywk.',
-                '..kdwkdkkwydkyyyyyyk.',
-                '..kkkkkkkkkkkkkkkkkk.',
-            ];
+            hills(h * 0.5, h * 0.09, 16, color('#9fc4c4', '#4d4d7c'), 60);
+            hills(h * 0.6, h * 0.08, 22, color('#75b09a', '#35486e'), 20);
+            hills(h * 0.72, h * 0.06, 15, color('#85bf60', '#2b4f4a'), 75);
+            rect(0, floor, w, h - floor, color('#9cd05c', '#31574a'));
+            const trunk = color('#854f34', '#422c3c');
+            const pink = color(['#e37da1', '#ffabc7', '#ffe0ec'], ['#6b395c', '#9c5a82', '#d48cb3']);
+            const green = color(['#43824d', '#69b056', '#a4d966'], ['#1d423e', '#2c6152', '#4c8768']);
+            for (let x = 26; x < w - 18; x += thumbnail ? 24 : 38)
+                leafyTree(x, floor + 1, thumbnail ? 10 : 20, trunk, x % 2 ? pink : green);
             const wood = {
-                k:'#613a32', d:'#a45129', r:'#ca5230', p:'#ff8750',
-                w:color('#ffefb3','#be845f'), y: color('#f8be66','#956054'), b:color('#83c1cb','#ffff88')
+                k: '#613a32', d: '#a45129', r: '#d15a4c', p: '#ff9680',
+                w: color('#fff2be', '#be845f'), y: color('#f8c474', '#956054'), b: color('#87c9d4', '#ffff88'),
             };
-            const homeX = thumbnail ? 2 : 7;
-            rect(homeX + 1, floor, 22, 2, color('#679549','#274539'));
-            sprite(homeX, floor - house.length + 1, house, wood);
-            for (let i = 0; i < 4; i++) rect(homeX + 15 + (i % 2) * 2, floor - 17 - i * 3, i + 1, 2, '#fff8db9e');
-            const mx = w - (thumbnail ? 16 : 21), my = floor - (thumbnail ? 13 : 19);
-            for (let i = my; i <= floor; i++) {
-                const r = 3 + Math.floor((i - my) / 6);
-                rect(mx - r, i, 2 * r + 1, 1, wood.k);
-                rect(mx - r + 1, i, 2 * r - 1, 1, wood.y);
-                rect(mx - r + 1, i, r, 1, wood.w);
-            }
-            for (let i = 0; i <= 5; i++) rect(mx - i, my - 5 + i, i * 2 + 1, 1, i === 5 ? wood.k : wood.r);
-            rect(mx - 1, floor - 4, 3, 5, wood.k);
-            rect(mx - 1, floor - 8, 2, 2, wood.b);
-            for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-                for (let i = 1; i < 10; i++) {
-                    const x = mx + i * sx, y = my + i * sy;
-                    rect(x - 1, y, 3, 1, wood.k);
-                    if (i > 2) rect(x + (sx === sy ? 0 : -2), y - 1, 3, 1, wood.w);
-                }
-            }
-            disk(mx, my, 2, wood.k);
-            rect(mx, my, 1, 1, '#ffee87');
-            if (!thumbnail) {
-                for (let x = -3; x < w; x += 10) {
-                    rect(x, floor + 9, 10, 2, wood.k);
-                    rect(x, floor + 8, 10, 1, '#ffce84');
-                    rect(x, floor + 5, 3, 9, wood.k);
-                    rect(x, floor + 5, 2, 7, '#e59856');
-                    rect(x, floor + 5, 3, 1, '#ffdc94');
-                }
-            }
-            for (let x = 0; x < w; x += 2 + random(2)) {
-                const y = h - 5 - random(thumbnail ? 3 : 8);
-                rect(x, y, 1, h - y, '#ba7d37');
-                for (let i = 0; i < 3; i++) rect(x - (i % 2), y + i, 2, 1, i ? '#f7b83d' : '#fff29b');
-                if (random(3) === 0) flower(x, h - 3 - random(3), random(2) ? '#fff9dd' : '#ff9262');
-            }
+            const hx = thumbnail ? 2 : 8;
+            sprite(hx, floor - cottage.length + 1, cottage, wood);
+            for (let i = 0; i < 4; i++) rect(hx + 15 + (i % 2) * 2, floor - 17 - i * 3, i + 1, 2, '#fff8e89e');
+            if (!thumbnail) fence(floor + 5, '#e59856', '#ffce84');
+            for (let i = 0; i < (thumbnail ? 18 : 55); i++)
+                rect(random(w), random(floor + 4), 2, 1, color('#ffc2d8cc', '#e598bccc'));
+            for (let x = 4; x < w; x += thumbnail ? 9 : 7)
+                flower(x, h - 3 - random(thumbnail ? 3 : 7), ['#ff8fb8', '#fff8d4', '#ffd05b'][x % 3]);
         }
-        function blocks() {
-            sky(['#639fe9', '#b7e4fc', '#fff5c5'], true);
-            for (let layer = 0; layer < 2; layer++) {
-                const stone = color(['#88b5ce','#6896a9'], ['#494775','#344268'])[layer];
-                const grass = color(['#92cbb0','#72ac89'], ['#535c7e','#415676'])[layer];
-                for (let x = 0; x < w; x += 8) {
-                    const y = round(h * (.46 + layer * .16)) + 6 * round(1.5 * Math.sin(x / 11 + layer * 3)) + random(2) * 6;
-                    rect(x, y, 8, h - y, stone);
-                    rect(x, y, 8, 4, grass);
-                }
-            }
-            const floor = h - (thumbnail ? 7 : 24);
-            rect(0, floor - 6, w, 15, color('#61add6', '#325a99'));
-            for (let i = 0; i < w / 4; i++) rect(random(w), floor - random(7), 5, 1, '#dafeff70');
-            function tree(x, y, size) {
-                const b = size;
-                rect(x, y - b * 4, b, b * 4, '#774829');
-                rect(x + 1, y - b * 3, 2, b * 3, '#a87844');
-                rect(x + b - 2, y - b * 4, 2, b * 4, '#563c27');
-                for (let j = 0; j < 3; j++) {
-                    const width = j ? 5 : 3;
-                    for (let i = -Math.floor(width / 2); i <= width / 2; i++) {
-                        const u = x + i * b, v = y - (5 - j) * b;
-                        const shade = j + (i > 1 ? 1 : 0);
-                        rect(u, v, b, b, ['#92d553','#65b944','#49953c','#357638'][shade]);
-                        for (let k = 0; k < b; k++) rect(u + random(b - 1),v + random(b - 1), 2, 2, random(2) ? '#1e502738' : '#eaff653e');
-                    }
-                }
-            }
-            const b = thumbnail ? 6 : 12;
-            for (let i = 0; i * b < w; i++) {
-                const x = b * i, edge = Math.min(i, Math.ceil(w / b) - i - 1);
-                const y = floor - (edge < 3 ? b : 0);
-                for (let v = y; v < h; v += b) {
-                    rect(x, v, b, b, '#925f40');
-                    for (let j = 0; j < b; j++) rect(x + random(b - 1), v + random(b - 1), 2, 2, ['#774b35','#b0784b','#88543c','#a16840'][random(4)]);
-                    rect(x, v + b - 1, b, 1, '#472e2238');
-                    rect(x, v, 1, b, '#e5cd9a40');
-                }
-                for (let j = 0; j < b; j += 2) rect(x + j, y, 2, 2 + random(4), random(2) ? '#65ad34' : '#488f33');
-                rect(x, y, b, 1, '#a4db47');
-                if (edge === 1 || edge === 5) tree(x + 1, y, edge === 1 ? b - 2 : round(b / 2));
-                if (edge === 3) flower(x + 3, y - 5, '#ff7151');
-            }
-            if (night) rect(0, floor - b * 6, w, b * 10, '#12276042');
-        }
-        function coast() {
-            sky(['#86d9ee', '#e1f5ec', '#ffd6ae']);
-            const y = round(h * .61);
-            hills(y + 1, 6, 14, color('#7dbab4','#35597a'));
-            gradient(y,h-y,night ? ['#2b6181','#19364e'] : ['#459ac0','#60c7d0','#ace6da']);
-            rect(0, y, w, 1, '#fff8cf90');
-            for (let i = 0; i < w * h / 105; i++) {
-                const x = random(w);
-                rect(x,y+random(h-y),random(7)+1,1,Math.abs(x - w + 24) < 9 ? '#fff7d999' : '#f6fff548');
-            }
-            const gull = ['##....##','..#..#..','...##...'];
-            for (const [i,j] of [[9,.29],[19,.24],[w-15,.38]]) sprite(i,h*j,gull,{'#':color('#386982','#ffedc2')});
-            const tx = thumbnail ? 13 : 19, ty = y + 8;
-            const roof = color('#ac4e3b','#a05848');
-            for (let row = 0; row < 7; row++) rect(tx - row - 5, ty - 2 + row, 10 + row * 2, 1, color('#518c73','#224150'));
+
+        function svBeach() {
+            sky(['#72cceb', '#d4f5ee', '#ffdfb2']);
+            const sea = round(h * 0.58);
+            hills(sea + 1, 6, 15, color('#7ab8b4', '#335575'));
+            gradient(sea, h - sea, night ? ['#235475', '#153147'] : ['#3d96be', '#5cc4cf', '#9ce6d9']);
+            rect(0, sea, w, 1, '#fff8cf90');
+            for (let i = 0; i < (w * h) / 110; i++)
+                rect(random(w), sea + random(h - sea), 2 + random(6), 1, '#f4fff855');
+            const gull = ['##....##', '..#..#..', '...##...'];
+            for (const [gx, gy] of [[10, 0.27], [22, 0.22], [w - 18, 0.35]])
+                sprite(gx, h * gy, gull, { '#': color('#386982', '#ffedc2') });
+            const tx = thumbnail ? 13 : 20, ty = sea + 8;
+            for (let r = 0; r < 7; r++) rect(tx - r - 5, ty - 2 + r, 10 + r * 2, 1, color('#528c74', '#224150'));
             for (let i = 0; i < 19; i++) {
-                const r = 4 - Math.floor(i / 9);
-                rect(tx - r, ty - i, r * 2 + 1, 1, Math.floor(i / 4) % 2 ? '#ef795c' : '#fff6de');
-                rect(tx + r - 1, ty - i, 2, 1, '#5d476a4d');
+                const rad = 4 - Math.floor(i / 9);
+                rect(tx - rad, ty - i, rad * 2 + 1, 1, Math.floor(i / 4) % 2 ? '#ef795c' : '#fff6de');
             }
-            rect(tx - 1,ty - 4,3,5,'#394a60');
-            rect(tx - 4,ty - 19,9,1,'#414e60');
-            rect(tx - 3,ty - 24,7,5,'#47576c');
-            rect(tx - 2,ty - 24,5,4,'#fff3a8');
-            if (night) disk(tx,ty - 22,8,'#fff2a648');
-            for (let i=0; i<5; i++) rect(tx - i,ty - 29 + i,i * 2 + 1,1,roof);
-            rect(tx,ty - 32,1,4,roof);
-            for(let i = 0; i < 14; i++) {
-                const x = i * 2;
-                rect(x,ty+1+random(2),3,4+random(3),color('#526973','#243e52'));
-            }
-            function sail(x,b) {
-                rect(x,b-17,1,18,'#5a4850');
-                for(let i=0;i<13;i++) {
-                    const r = Math.floor(i * .6);
-                    rect(x-r-1,b-15+i,r,1,'#fff8df');
-                    rect(x+1,b-15+i,r,1,i<8 ? '#ffb498' : '#ed7462');
-                }
-                for(let i=0;i<3;i++) rect(x-9+i,b+i,18-i*2,1,color('#325060','#da9b76'));
-                rect(x-10,b+3,20,1,'#ecffff');
-            }
-            sail(w - 18,y + round((h-y)*.55));
+            rect(tx - 3, ty - 24, 7, 5, '#47576c');
+            rect(tx - 2, ty - 24, 5, 4, '#fff3a8');
+            if (night) disk(tx, ty - 22, 9, '#fff2a648');
+            for (let i = 0; i < 5; i++) rect(tx - i, ty - 29 + i, i * 2 + 1, 1, '#ac4e3b');
+            const px = w - (thumbnail ? 24 : 52), py = h - (thumbnail ? 10 : 22);
+            rect(px, py, w - px, 3, color('#b87c4b', '#5e3d2a'));
+            rect(px, py, w - px, 1, color('#e8b882', '#8c6244'));
+            for (let x = px + 3; x < w; x += 9) rect(x, py + 3, 2, h - py, color('#75482b', '#382218'));
             for (let x = 0; x < w; x++) {
                 const shore = h - (thumbnail ? 4 : 11) + Math.sin(x / 11) * 2;
-                rect(x, shore - 3,1,4,'#e9fffcad');
-                rect(x, shore,1,15,color('#f8dca5','#7c7473'));
+                rect(x, shore - 2, 1, 3, '#e9fffcb0');
+                rect(x, shore, 1, 16, color('#f5d79b', '#756862'));
+            }
+            if (!thumbnail) {
+                rect(18, h - 5, 3, 1, '#ff7d66');
+                rect(19, h - 6, 1, 3, '#ff7d66');
+                rect(w - 30, h - 4, 2, 2, '#fff5d6');
             }
         }
-        function arcade() {
-            const y = round(h * .73);
-            gradient(0, y, night ? ['#100d2d','#40205d','#ab367a'] : ['#372c86','#9353d8','#ff85ac']);
-            stars();
-            const r = thumbnail ? 11 : 18;
-            const sx = w - r - (thumbnail ? 6 : 10);
-            for(let i = -r; i<=r; i++) {
-                const width = Math.floor(Math.sqrt(r*r - i*i));
-                if (i < -2 || i % 3) rect(sx - width,y - r + i - 7, 2*width, 1,i < -2 ? '#ffda77' : '#ff877b');
+
+        function svAutumn() {
+            sky(['#e89c68', '#ffd296', '#ffeaad'], ['#1c1836', '#4a294d', '#9e4c5c']);
+            const floor = h - (thumbnail ? 8 : 22);
+            hills(h * 0.52, h * 0.09, 17, color('#b57c6c', '#4a304d'), 42);
+            hills(h * 0.64, h * 0.07, 19, color('#c27a44', '#3b2436'), 12);
+            rect(0, floor, w, h - floor, color('#c99449', '#4a342c'));
+            const trunk = color('#693822', '#361b18');
+            const crimson = color(['#a83226', '#d9532f', '#ff8c42'], ['#4d161b', '#752524', '#a84732']);
+            const gold = color(['#bd6c1e', '#e89d2c', '#ffd15c'], ['#543118', '#7d4c21', '#b07834']);
+            for (let x = 22; x < w - 20; x += thumbnail ? 22 : 34)
+                leafyTree(x, floor + 1, thumbnail ? 11 : 21, trunk, x % 2 ? crimson : gold);
+            const mx = w - (thumbnail ? 15 : 22), my = floor - (thumbnail ? 13 : 20);
+            for (let i = my; i <= floor; i++) {
+                const rad = 3 + Math.floor((i - my) / 6);
+                rect(mx - rad, i, 2 * rad + 1, 1, '#5e2c1c');
+                rect(mx - rad + 1, i, 2 * rad - 1, 1, color('#f0b86e', '#785042'));
             }
-            for(let k=0; k<2; k++) {
-                for(let x=0; x<w;) {
-                    const a = 5 + random(8);
-                    const maxHeight = Math.abs(x - sx) < r + 4 ? (k ? .04 : .08) : (k ? .14 : .29);
-                    const top = y - 4 - random(h * maxHeight);
-                    const fill = k ? '#19162e' : '#462670';
-                    rect(x, top, a, y - top, fill);
-                    rect(x, top, a, 1, '#db6ce6');
-                    if(random(3) === 1) {
-                        rect(x+2,top - 6,1,6,fill);
-                        rect(x+2,top - 7,1,1,'#ffb8ff');
-                    }
-                    for (let j=top+3;j<y-1;j+=3) for(let i=x+1; i<x+a-1; i+=3)
-                        if(random(3)) rect(i,j,1,2,['#e976c3','#6379ed','#60cdef','#8850be'][random(4)]);
-                    x+=a;
+            for (let i = 0; i <= 5; i++) rect(mx - i, my - 5 + i, i * 2 + 1, 1, '#b83c2a');
+            for (const sx of [-1, 1]) for (const sy of [-1, 1])
+                for (let i = 1; i < 10; i++) {
+                    rect(mx + i * sx - 1, my + i * sy, 3, 1, '#5e2c1c');
+                    if (i > 2) rect(mx + i * sx, my + i * sy - 1, 2, 1, '#ffe9b8');
+                }
+            const barn = {
+                k: '#542216', d: '#8f3020', r: '#b53824', p: '#e66745',
+                w: color('#d94b34', '#752822'), y: color('#ffe4ad', '#b8855c'), b: color('#ffe27a', '#ffdd59'),
+            };
+            sprite(thumbnail ? 2 : 7, floor - cottage.length + 1, cottage, barn);
+            for (let x = 8; x < w - 8; x += thumbnail ? 18 : 26) {
+                const py = h - (thumbnail ? 4 : 9);
+                rect(x, py, 5, 4, '#eb7a23');
+                rect(x + 1, py, 3, 4, '#ffa338');
+                rect(x + 2, py - 1, 1, 2, '#4d7a2e');
+            }
+            for (let i = 0; i < (thumbnail ? 14 : 44); i++)
+                rect(random(w), random(floor + 5), 2, 1, ['#f26430cc', '#ffba42cc', '#c93828cc'][i % 3]);
+        }
+
+        function svWinter() {
+            sky(['#8ec5eb', '#cfe8fa', '#eef7ff'], ['#0e1a38', '#1d325c', '#3c547d']);
+            if (night) {
+                for (let x = 0; x < w; x += 2) {
+                    const ay = round(h * 0.24 + Math.sin(x / 18) * 6);
+                    rect(x, ay, 2, 7, '#64f0c836');
+                    rect(x, ay + 4, 2, 5, '#8ca8ff2e');
                 }
             }
-            gradient(y,h-y,['#271846','#17162e']);
-            for (let i=0; i<h-y; i+=1+Math.ceil(i*.32)) rect(0,y+i,w,1,'#fa5ce49c');
-            for (let i=-w/2; i<w/2; i+=12) {
-                for (let j=0; j<h-y; j++) rect(w/2 + i * (1+j/(h-y)*1.5), y+j, 1, 1,'#9a76efb3');
+            const floor = h - (thumbnail ? 8 : 22);
+            hills(h * 0.5, h * 0.09, 16, color('#a4c4de', '#283d61'), 30);
+            hills(h * 0.62, h * 0.07, 20, color('#c4ddf0', '#354f75'), 72);
+            const shades = color(['#2b5759', '#3f7370', '#6ca199'], ['#142c3b', '#1e4052', '#315d70']);
+            for (let x = -4; x < w + 8; x += 6 + random(8))
+                pineTree(x, floor + 2, 8 + random(thumbnail ? 8 : 19), color('#5c463d', '#2b2433'), shades, true);
+            rect(0, floor, w, h - floor, color('#eaf4fc', '#4f6a87'));
+            rect(w * 0.36, floor + 2, w * 0.28, h - floor - 3, color('#9cd0f0', '#2d4d73'));
+            rect(w * 0.39, floor + 4, w * 0.14, 1, '#ffffffaa');
+            const snowHouse = {
+                k: '#36455c', d: '#6a7c94', r: '#e8f4ff', p: '#ffffff',
+                w: color('#d6dfe8', '#687a91'), y: color('#a8b9cc', '#4b5d75'), b: '#ffd966',
+            };
+            const hx = thumbnail ? 2 : 9;
+            sprite(hx, floor - cottage.length + 1, cottage, snowHouse);
+            for (let i = 0; i < 4; i++) rect(hx + 15 + (i % 2) * 2, floor - 17 - i * 3, i + 1, 2, '#eef7ff99');
+            for (let i = 0; i < (thumbnail ? 24 : 75); i++)
+                rect(random(w), random(h), 1, 1, '#ffffffcc');
+        }
+
+        function svMines() {
+            gradient(0, h, night ? ['#130d1f', '#221736', '#2e2047'] : ['#2d2042', '#422e61', '#543c73']);
+            const floor = h - (thumbnail ? 8 : 20);
+            for (let x = 0; x < w; x += 4) {
+                const drop = 4 + random(thumbnail ? 6 : 16);
+                rect(x, 0, 4, drop, color('#251938', '#100a1a'));
+                rect(x, drop, 2, 3, color('#382752', '#1a1129'));
             }
-            rect(0,y,w,1,'#67f7ff');
-            sprite(7,h*.24,['....y..','...yy..','..yy...','.yyyyy.','...yy..','..yy...','.y.....'],{y:'#fff776'});
+            rect(0, floor, w, h - floor, color('#3d2d4f', '#1f162e'));
+            const step = thumbnail ? 28 : 56;
+            const beam = color('#784c36', '#4a2e23');
+            rect(0, thumbnail ? 6 : 14, w, thumbnail ? 3 : 5, beam);
+            for (let x = 10; x < w; x += step) {
+                rect(x, thumbnail ? 6 : 14, thumbnail ? 3 : 5, floor - (thumbnail ? 6 : 14), beam);
+                rect(x + 1, thumbnail ? 6 : 14, 1, floor - (thumbnail ? 6 : 14), color('#a66e4e', '#694434'));
+                const lx = x + round(step / 2), ly = thumbnail ? 12 : 24;
+                rect(lx, thumbnail ? 9 : 19, 1, 5, '#2b1d33');
+                rect(lx - 1, ly, 3, 4, '#ffd966');
+                rect(lx, ly + 1, 1, 2, '#fffbe0');
+            }
+            const railY = floor + (thumbnail ? 3 : 7);
+            rect(0, railY, w, 1, '#9ea8bd');
+            rect(0, railY + 3, w, 1, '#7a8499');
+            for (let x = 2; x < w; x += 6) rect(x, railY - 1, 2, 6, '#5c3a29');
+            const gems = [['#c680ff', '#f0ccff'], ['#5eead4', '#ccfbf1'], ['#ff85c0', '#ffd6eb']];
+            for (let i = 0; i < (thumbnail ? 5 : 11); i++) {
+                const gx = 6 + random(w - 12), gy = floor;
+                const [c1, c2] = gems[i % gems.length];
+                const gh = (thumbnail ? 4 : 9) + random(thumbnail ? 4 : 8);
+                rect(gx - 2, gy - gh + 2, 2, gh - 2, c1);
+                rect(gx, gy - gh, 3, gh, c1);
+                rect(gx + 1, gy - gh + 1, 1, gh - 2, c2);
+            }
         }
-        function garden() {
-            if (!thumbnail) return;
-            sky(['#bba8ff','#ffe7f5']);
-            hills(h*.69,3,10,color('#b2a9e6','#6761a6'));
-            hills(h*.83,2,9,color('#bade8e','#499577'));
-            for(let x=4; x<w; x+=11) flower(x,h-6-random(3),'#fff');
-            for(const x of [10,w-21]) sprite(x,h-13,['...ppp...','.pppwwpp.','ppwpppppp','ppppppwwp','...www...','...www...'],{p:'#ee647b',w:'#fff7dd'});
+
+        function svIsland() {
+            gradient(0, h, night ? ['#1b0d17', '#331524', '#52222c'] : ['#3d1d2b', '#692e36', '#94433b']);
+            const lavaY = h - (thumbnail ? 7 : 18);
+            // Distant volcano caldera silhouette in the calm center
+            const vx = round(w * 0.5), vw = thumbnail ? 24 : 52, vh = thumbnail ? 10 : 22;
+            for (let i = 0; i < vh; i++) {
+                const half = round(vw * 0.35 + i * 1.1);
+                rect(vx - half, lavaY - vh + i, half * 2, 1, color('#4f2b30', '#2b151c'));
+            }
+            rect(vx - round(vw * 0.35), lavaY - vh, round(vw * 0.7), 2, '#ff8533');
+            // Stepped basalt cliffs on left and right edges
+            for (let i = 0; i < 4; i++) {
+                const cw = thumbnail ? 14 - i * 3 : 32 - i * 7;
+                const cy = lavaY - (i + 1) * (thumbnail ? 4 : 9);
+                rect(0, cy, cw, h - cy, i % 2 ? '#3d2429' : '#2e1a1f');
+                rect(w - cw, cy, cw, h - cy, i % 2 ? '#3d2429' : '#2e1a1f');
+            }
+            // Bright molten lava river with cooled basalt stepping stones
+            rect(0, lavaY, w, h - lavaY, '#ff6e1a');
+            rect(0, lavaY + 2, w, h - lavaY - 2, '#ff9e2c');
+            for (let i = 0; i < (thumbnail ? 10 : 28); i++)
+                rect(random(w), lavaY + random(h - lavaY), 4, 2, '#ffe566');
+            for (let x = round(w * 0.25); x < round(w * 0.75); x += thumbnail ? 10 : 18) {
+                rect(x, lavaY + 2, thumbnail ? 6 : 11, thumbnail ? 3 : 5, '#2b191d');
+                rect(x + 1, lavaY + 2, thumbnail ? 4 : 8, 2, '#4d3036');
+            }
+            // Tropical ferns & cinder sparks on outer edges
+            for (const fx of [3, w - 7]) {
+                rect(fx, lavaY - (thumbnail ? 8 : 16), 3, thumbnail ? 5 : 9, '#3d8f4a');
+                rect(fx - 2, lavaY - (thumbnail ? 9 : 18), 7, 2, '#6ec758');
+            }
+            for (let i = 0; i < (thumbnail ? 10 : 26); i++)
+                rect(random(w), random(lavaY), 1, 1, '#ffd966cc');
         }
-        ({ farm, blocks, coast, arcade, garden })[skin]();
-        if (skin === 'farm') {
-            const size = thumbnail ? 24 : 78;
-            asset(canvas, ctx, 'junimo', thumbnail ? 2 : 3, h - size * 1.18, size, size * 1.35);
-            asset(canvas, ctx, 'stardrop', w - (thumbnail ? 28 : 52), thumbnail ? 7 : h * .19, thumbnail ? 22 : 34, thumbnail ? 22 : 34);
-        } else if (skin === 'blocks') {
-            const size = thumbnail ? 22 : 72;
-            asset(canvas, ctx, 'grass', thumbnail ? 3 : 4, h - size * .82, size, size);
-            asset(canvas, ctx, 'crafting', w - size - (thumbnail ? 3 : 5), h - size * .88, size, size);
-            asset(canvas, ctx, 'diamond', w - (thumbnail ? 26 : 50), thumbnail ? 5 : h * .18, thumbnail ? 20 : 30, thumbnail ? 20 : 30);
-        } else if (skin === 'arcade') {
-            asset(canvas, ctx, 'diamond', w - (thumbnail ? 26 : 52), thumbnail ? 6 : h * .18, thumbnail ? 20 : 32, thumbnail ? 20 : 32, .94);
-        }
+
+        const renderers = {
+            'sv-spring': svSpring,
+            'sv-beach': svBeach,
+            'sv-autumn': svAutumn,
+            'sv-winter': svWinter,
+            'sv-mines': svMines,
+            'sv-island': svIsland,
+        };
+        (renderers[skin] || svSpring)();
     }
+
     return { paint };
 })();

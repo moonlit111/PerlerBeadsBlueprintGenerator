@@ -53,11 +53,17 @@ const BeadReview = (() => {
             r.redraw();
             return;
         }
+        const dpr = geo.dpr || 1;
+        const snap = (v) => Math.round(v * dpr) / dpr;
+        const rx = r.grid ? geo.x + x * geo.s : geo.x + snap(x * geo.s);
+        const ry = r.grid ? geo.y + y * geo.s : geo.y + snap(y * geo.s);
+        const rw = r.grid ? dx * geo.s : snap((x + dx) * geo.s) - snap(x * geo.s);
+        const rh = r.grid ? dy * geo.s : snap((y + dy) * geo.s) - snap(y * geo.s);
         ctx.save();
         for (const [color, width] of [['#241536', 6], ['#ffdf50', 3]]) {
             ctx.strokeStyle = color;
             ctx.lineWidth = width;
-            ctx.strokeRect(geo.x + x * geo.s, geo.y + y * geo.s, dx * geo.s, dy * geo.s);
+            ctx.strokeRect(rx, ry, rw, rh);
         }
         ctx.restore();
     }

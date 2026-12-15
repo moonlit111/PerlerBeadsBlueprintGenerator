@@ -43,18 +43,58 @@ async function testAppearance(browser) {
     await page.goto(url);
     await page.waitForFunction(() => !document.body.inert);
     await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.fonts.check('16px "Pixel"') && document.fonts.check('700 16px "Pixel"')));
     const open = await layout();
     assert.ok(open.width >= 940 && open.height >= 700 && open.left <= 210 && open.right <= 235);
     const reference = await exportHash();
     const scenes = new Set();
-    for (const name of ['farm', 'blocks', 'coast', 'arcade', 'garden']) {
+    const allSkins = ['sv-spring', 'sv-beach', 'sv-autumn', 'sv-winter', 'sv-mines', 'sv-island'];
+    for (const name of allSkins) {
         await choose(name);
         await click('#themeToggle');
         scenes.add(await el('#scenery').evaluate((canvas) => canvas.toDataURL()));
-        assert.equal(await exportHash(), reference);
         assert.ok(await el('#undoBtn').isDisabled());
     }
-    assert.equal(scenes.size, 5);
+    assert.equal(scenes.size, 6);
+    assert.equal(await exportHash(), reference);
+    // Verify cell fills never bleed across snapped grid seams at fractional zoom.
+    const aligned = await page.evaluate(() => {
+        const c = document.getElementById('mainCanvas');
+        const ctx = c.getContext('2d');
+        const p = BeadProject.create('chk', 10, 10, [1, 2]);
+        const dark = BeadColors.byCode.get('H7');
+        for (let j = 0; j < 10; j++)
+            for (let i = 0; i < 10; i++)
+                if ((i + j) % 2 === 0) p.cells[j * 10 + i] = dark;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const s = 11.636;
+        const snap = (v) => Math.round(v * dpr) / dpr;
+        const ox = snap(20.3), oy = snap(20.7);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, c.clientWidth, c.clientHeight);
+        PatternView.draw(ctx, p, ox, oy, s, {
+            paper: '#ffffff', line: '#888888', grid: true, dpr,
+            viewportWidth: c.clientWidth, viewportHeight: c.clientHeight,
+        });
+        const img = ctx.getImageData(0, 0, c.width, c.height).data;
+        const pxAt = (px, py) => img[(py * c.width + px) * 4];
+        const oxPx = Math.round(ox * dpr), oyPx = Math.round(oy * dpr);
+        let bleed = 0;
+        for (let j = 0; j < 10; j++) {
+            const y0 = oyPx + Math.round(j * s * dpr), y1 = oyPx + Math.round((j + 1) * s * dpr);
+            const cy = Math.floor((y0 + y1) / 2);
+            for (let i = 0; i < 10; i++) {
+                if ((i + j) % 2 === 0) continue;
+                const x0 = oxPx + Math.round(i * s * dpr), x1 = oxPx + Math.round((i + 1) * s * dpr);
+                if (i > 0 && pxAt(x0 + 1, cy) < 250) bleed++;
+                if (i < 9 && pxAt(x1 - (dpr === 2 ? 2 : 1), cy) < 250) bleed++;
+            }
+        }
+        return bleed;
+    });
+    assert.equal(aligned, 0);
+    // Toggle once more so sv-island is in dark mode for the reload persistence assertion below.
+    await click('#themeToggle');
     await click('#leftPanelToggle');
     const leftClosed = await layout();
     assert.ok(leftClosed.width > open.width && !leftClosed.left && leftClosed.right);
@@ -70,7 +110,7 @@ async function testAppearance(browser) {
     await page.reload();
     await page.waitForFunction(() => !document.body.inert);
     assert.deepEqual(await layout(), closed);
-    assert.ok(await el('body.dark[data-skin=garden]').isVisible());
+    assert.ok(await el('body.dark[data-skin=sv-island]').isVisible());
     await click('#expand');
     assert.ok(await el('#scenery').isHidden());
     await page.keyboard.press('Escape');
@@ -82,7 +122,7 @@ async function testAppearance(browser) {
     await click('[data-ws=editing]');
     await page.setViewportSize({ width: 320, height: 640 });
     assert.ok(await el('#rightPanelToggle').isHidden());
-    await choose('blocks');
+    await choose('sv-beach');
     await el('#mobilePalette').tap();
     await click('[data-tab=all]');
     await el('#search').fill('A15');

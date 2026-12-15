@@ -1,7 +1,13 @@
+/* Full 31k-glyph fallback for user-typed characters outside the embedded core UI subset in pixel-font.css. */
 @font-face {
-    font-family: Pixel;
+    font-family: 'PixelFull';
     src: url(assets/fusion.woff2) format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
     font-display: swap;
+}
+html {
+    font-family: 'Pixel', 'PixelFull', monospace;
 }
 * {
     box-sizing: border-box;
@@ -54,7 +60,8 @@ body {
     flex-direction: column;
     overflow: hidden;
     font:
-        16px/1.28 Pixel,
+        16px/1.28 'Pixel',
+        'PixelFull',
         monospace;
     color: var(--ink);
     background: linear-gradient(#bcacfc, #d8c6ff 47%, #ffe3ed 88%);
@@ -76,6 +83,11 @@ body.dark {
 }
 .dark :is(.sky, .meadow) {
     filter: hue-rotate(22deg) brightness(0.63);
+}
+dialog,
+optgroup,
+option {
+    font-family: inherit;
 }
 button,
 textarea,
@@ -675,7 +687,10 @@ main.window {
     min-height: 0;
     border: 0;
     box-shadow: none !important;
-    font: 600 12px monospace;
+    font:
+        600 12px 'Pixel',
+        'PixelFull',
+        monospace;
     overflow-wrap: anywhere;
 }
 .swatch i {
@@ -807,7 +822,10 @@ progress {
 }
 #similarColorsList button,
 .material {
-    font: 14px monospace;
+    font:
+        14px 'Pixel',
+        'PixelFull',
+        monospace;
 }
 .dot {
     display: inline-block;

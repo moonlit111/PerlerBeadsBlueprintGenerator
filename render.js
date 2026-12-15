@@ -15,10 +15,14 @@ const PatternView = (() => {
             focus,
             highlight,
             print,
+            dpr = 1,
         } = options;
         const { w, h, cells, brand } = p;
-        const width = w * s,
-            height = h * s;
+        // Share one device-pixel edge grid across fills, grid lines, focus and hover
+        // so cells never bleed across or leave hairlines beside grid lines at fractional zoom.
+        const snap = (v) => Math.round(v * dpr) / dpr;
+        const width = snap(w * s),
+            height = snap(h * s);
         ctx.save();
         ctx.translate(x, y);
         ctx.fillStyle = options.paper || 'white';
@@ -32,44 +36,49 @@ const PatternView = (() => {
         ctx.textBaseline = 'middle';
         ctx.font = 'bold ' + Math.min(22, Math.max(4, s * 0.44)) + 'px monospace';
         const colors = new Map();
-        for (let j = startY; j < endY; j++)
+        for (let j = startY; j < endY; j++) {
+            const y0 = snap(j * s),
+                y1 = snap((j + 1) * s),
+                ch = y1 - y0;
             for (let i = startX; i < endX; i++) {
                 const id = cells[j * w + i];
                 if (!id) continue;
-                const a = i * s,
-                    b = j * s;
+                const x0 = snap(i * s),
+                    x1 = snap((i + 1) * s),
+                    cw = x1 - x0;
                 ctx.globalAlpha = (focus && j + 1 !== focus) || (highlight && highlight !== id) ? 0.18 : 1;
                 ctx.fillStyle = palette[id].hex;
                 if (beads && s >= 5) {
+                    const cx = (x0 + x1) / 2,
+                        cy = (y0 + y1) / 2,
+                        radius = Math.min(cw, ch);
                     ctx.beginPath();
-                    ctx.arc(a + s / 2, b + s / 2, s * 0.47, 0, Math.PI * 2);
-                    if (!labels) ctx.arc(a + s / 2, b + s / 2, s * 0.19, 0, Math.PI * 2, true);
+                    ctx.arc(cx, cy, radius * 0.47, 0, Math.PI * 2);
+                    if (!labels) ctx.arc(cx, cy, radius * 0.19, 0, Math.PI * 2, true);
                     ctx.fill();
                     ctx.strokeStyle = '#26193544';
                     ctx.lineWidth = Math.min(1, s * 0.04);
                     ctx.stroke();
-                } else
-                    ctx.fillRect(
-                        Math.floor(a),
-                        Math.floor(b),
-                        Math.ceil(a + s) - Math.floor(a),
-                        Math.ceil(b + s) - Math.floor(b)
-                    );
+                } else ctx.fillRect(x0, y0, cw, ch);
                 if (labels) {
                     if (!colors.has(id)) colors.set(id, code(id, brand));
                     ctx.fillStyle = ink(id);
-                    ctx.fillText(colors.get(id), a + s / 2, b + s * 0.53, s * 0.96);
+                    ctx.fillText(colors.get(id), (x0 + x1) / 2, y0 + ch * 0.53, cw * 0.96);
                 }
             }
+        }
         ctx.globalAlpha = 1;
         if (grid && (print || s >= 4)) {
+            const px = 1 / dpr;
+            const unit = Math.max(1, Math.round(dpr)) * px;
             ctx.fillStyle = line;
             for (let axis = 0; axis < 2; axis++) {
                 for (let i = 1; i < (axis ? h : w); i++) {
                     const heavy = interval && i % interval === 0;
                     ctx.globalAlpha = print ? (heavy ? 0.7 : 0.29) : heavy ? 0.28 : 0.14;
-                    const at = Math.round(i * s),
-                        weight = heavy && print ? 2 : 1;
+                    const weight = heavy && print ? 2 : unit;
+                    const half = Math.floor(Math.round(weight * dpr) / 2) * px;
+                    const at = snap(i * s) - half;
                     if (axis) ctx.fillRect(0, at, width, weight);
                     else ctx.fillRect(at, 0, weight, height);
                 }
@@ -80,9 +89,11 @@ const PatternView = (() => {
         ctx.strokeStyle = line;
         ctx.strokeRect(0, 0, width, height);
         if (focus) {
+            const fy0 = snap((focus - 1) * s),
+                fy1 = snap(focus * s);
             ctx.strokeStyle = '#f47520';
             ctx.lineWidth = 2;
-            ctx.strokeRect(0, (focus - 1) * s, width, s);
+            ctx.strokeRect(0, fy0, width, fy1 - fy0);
         }
         if (coords) {
             ctx.fillStyle = line;
@@ -90,10 +101,15 @@ const PatternView = (() => {
             ctx.font = 'bold ' + font + 'px monospace';
             for (let i = 0; i < w; i++)
                 if (i === 0 || (i + 1) % step === 0)
-                    ctx.fillText((p.x || 0) + i + 1, (i + 0.5) * s, -font, s * step * 0.96);
+                    ctx.fillText((p.x || 0) + i + 1, (snap(i * s) + snap((i + 1) * s)) / 2, -font, s * step * 0.96);
             for (let j = 0; j < h; j++)
                 if (j === 0 || (j + 1) % step === 0)
-                    ctx.fillText((p.y || 0) + j + 1, -font * 1.55, (j + 0.5) * s, font * 2.7);
+                    ctx.fillText(
+                        (p.y || 0) + j + 1,
+                        -font * 1.55,
+                        (snap(j * s) + snap((j + 1) * s)) / 2,
+                        font * 2.7
+                    );
         }
         ctx.restore();
     }
@@ -120,33 +136,42 @@ const PatternView = (() => {
         const s = Math.max(0.001, Math.min((width - 2 * margin) / w, (height - 2 * margin) / h)) * view.zoom;
         view.x = clamp(view.x, (s * w + width) * 0.47);
         view.y = clamp(view.y, (s * h + height) * 0.47);
-        const x = (width - w * s) / 2 + view.x,
-            y = (height - h * s) / 2 + view.y;
+        const snap = (v) => Math.round(v * dpr) / dpr;
+        const x = snap((width - w * s) / 2 + view.x),
+            y = snap((height - h * s) / 2 + view.y);
+        const boardW = snap(w * s),
+            boardH = snap(h * s);
 
         const css = getComputedStyle(document.body);
         const line = css.getPropertyValue('--ink'),
             paper = css.getPropertyValue('--board');
         ctx.fillStyle = '#48316d3b';
-        ctx.fillRect(x + 4, y + 5, w * s, h * s);
+        ctx.fillRect(x + 4, y + 5, boardW, boardH);
         if (raw) {
             ctx.fillStyle = paper;
-            ctx.fillRect(x, y, w * s, h * s);
+            ctx.fillRect(x, y, boardW, boardH);
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(src, x, y, w * s, h * s);
+            ctx.drawImage(src, x, y, boardW, boardH);
             const g = grid;
             if (g && view.grid) {
                 ctx.save();
-                ctx.translate(x + g.ox * s, y + g.oy * s);
+                ctx.translate(x, y);
                 ctx.beginPath();
+                const gx0 = snap(g.ox * s),
+                    gy0 = snap(g.oy * s),
+                    gx1 = snap((g.ox + g.cols * g.dx) * s),
+                    gy1 = snap((g.oy + g.rows * g.dy) * s);
                 if (g.dx * s >= 3)
                     for (let i = 0; i <= g.cols; i++) {
-                        ctx.moveTo(i * g.dx * s, 0);
-                        ctx.lineTo(i * g.dx * s, g.rows * g.dy * s);
+                        const at = snap((g.ox + i * g.dx) * s);
+                        ctx.moveTo(at, gy0);
+                        ctx.lineTo(at, gy1);
                     }
                 if (g.dy * s >= 3)
                     for (let i = 0; i <= g.rows; i++) {
-                        ctx.moveTo(0, i * g.dy * s);
-                        ctx.lineTo(g.cols * g.dx * s, i * g.dy * s);
+                        const at = snap((g.oy + i * g.dy) * s);
+                        ctx.moveTo(gx0, at);
+                        ctx.lineTo(gx1, at);
                     }
                 ctx.lineWidth = 1;
                 ctx.strokeStyle = 'rgba(41,19,70,.48)';
@@ -168,6 +193,7 @@ const PatternView = (() => {
             draw(ctx, p, x, y, s, {
                 paper,
                 line,
+                dpr,
                 viewportWidth: width,
                 viewportHeight: height,
                 grid: view.grid,
@@ -178,12 +204,18 @@ const PatternView = (() => {
                 highlight: build ? highlight : 0,
             });
             if (hover >= 0) {
+                const col = hover % w,
+                    row = Math.floor(hover / w);
+                const hx = x + snap(col * s),
+                    hy = y + snap(row * s);
+                const hw = snap((col + 1) * s) - snap(col * s),
+                    hh = snap((row + 1) * s) - snap(row * s);
                 ctx.lineWidth = 2;
                 ctx.strokeStyle = '#a650fa';
-                ctx.strokeRect(x + (hover % w) * s, y + Math.floor(hover / w) * s, s, s);
+                ctx.strokeRect(hx, hy, hw, hh);
             }
         }
-        return { x, y, w, h, s, raw };
+        return { x, y, w, h, s, raw, dpr };
     }
 
     function renderExport(p, opts) {

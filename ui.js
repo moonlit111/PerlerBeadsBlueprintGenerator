@@ -103,12 +103,20 @@ const StudioUI = (() => {
     on('rightPanelToggle', () => syncPanels('Right'));
 
     let redraw;
-    const skins = ['farm', 'blocks', 'coast', 'arcade', 'garden'];
+    const skins = ['sv-spring', 'sv-beach', 'sv-autumn', 'sv-winter', 'sv-mines', 'sv-island'];
+    const legacySkins = {
+        farm: 'sv-spring',
+        coast: 'sv-beach',
+        garden: 'sv-spring',
+        blocks: 'sv-spring',
+        arcade: 'sv-mines',
+    };
     function applySkin(name) {
-        const skin = skins.includes(name) ? name : 'farm';
+        const mapped = legacySkins[name] || (name && name.startsWith('mc-') ? 'sv-spring' : name);
+        const skin = skins.includes(mapped) ? mapped : 'sv-spring';
         document.body.dataset.skin = skin;
         $('skinName').textContent = t(skin);
-        $('emblem').innerHTML = icon(skin === 'garden' ? 'cat' : skin);
+        $('emblem').innerHTML = icon('stardew');
         preference('beads.skin', skin);
         paintScenery();
         redraw();

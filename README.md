@@ -79,12 +79,9 @@
 
 ## 主题场景
 
-右上角的界面风格按钮可切换五套工作台主题。
+右上角的界面风格按钮提供 **6 套星露谷风像素工作台主题**（木纹边框、黄铜菱形角钉与羊皮纸面板），每套均带独立昼夜配色与低像素密度场景：
 
-- 麦穗山谷使用星露谷 Wiki 中的 Junimo Hut 和 Stardrop。
-- 方块原野使用 Minecraft Wiki 中的 Crafting Table、Grass Block 和 Diamond。
-- 海风手帐、霓虹街机和像素花园使用代码绘制的原创背景。霓虹街机还使用 Diamond 作为装饰。
-- 昼夜按钮会为每个主题切换独立的夜景。
-- 主题图片只位于工作区背景图层，导出、分板打印和色号统计不会包含它们。
-
-图片来源记录在 WIKI_SOURCES.md。
+- 春日花谷（`sv-spring`）、鹈鹕海湾（`sv-beach`）、枫叶丰收（`sv-autumn`）、雪夜星村（`sv-winter`）、晶洞矿井（`sv-mines`）、姜岛火山（`sv-island`）。
+- 昼夜按钮会为每个主题切换独立的夜景氛围。
+- 自定义或替换背景图：将图片放入 `assets/themes/<skin-id>.webp`（支持 `.webp` / `.png` / `.jpg`），再运行 `node scripts/pack-themes.cjs` 打包进 `scenery-assets.js`，即可在离线 `file://` 模式下直接生效。
+- 主题背景只位于工作区底层，导出 PNG、分板打印和色号统计均不包含它们。
