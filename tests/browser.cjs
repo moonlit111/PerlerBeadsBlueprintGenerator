@@ -91,8 +91,8 @@ async function testAppearance(browser) {
             for (let i = 0; i < 10; i++) {
                 if ((i + j) % 2 === 0) continue;
                 const x0 = oxPx + Math.round(i * s * dpr), x1 = oxPx + Math.round((i + 1) * s * dpr);
-                if (i > 0 && pxAt(x0 + 1, cy) < 250) bleed++;
-                if (i < 9 && pxAt(x1 - (dpr === 2 ? 2 : 1), cy) < 250) bleed++;
+                if (i > 0 && pxAt(x0 + 1, cy) < 100) bleed++;
+                if (i < 9 && pxAt(x1 - (dpr === 2 ? 2 : 1), cy) < 100) bleed++;
             }
         }
         return bleed;

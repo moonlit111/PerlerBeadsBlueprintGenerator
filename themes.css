@@ -126,20 +126,20 @@ body[data-skin] .swatch.active i:after {
 body[data-skin='sv-spring'] {
     --ink: #4c271c; --line: #63351e; --paper: #fff4d2; --shade: #e5ad68; --soft: #ffe2a4;
     --shadow: #8e461f; --text: #795038; --edge: #d79956; --violet: #ffbf69; --purple: #9a4a21;
-    --desk: #e5f3d8; --board: #fff8e6; --pink: #ffb3c9; --mint: #c2df7b; --blue: #ffd089; --yellow: #ffdf87;
+    --desk: #e5f3d8; --board: rgba(255, 248, 230, 0.8); --pink: #ffb3c9; --mint: #c2df7b; --blue: #ffd089; --yellow: #ffdf87;
     --gold: #ffcf56; --title-ink: #522715; --wood: #d48542; --wood-deep: #a35a32; --grain: #8c412022;
 }
 body.dark[data-skin='sv-spring'] {
     --ink: #ffeec9; --paper: #4b312d; --line: #2e1815; --shade: #301c1c; --soft: #634038;
     --shadow: #2d1818; --text: #f5ceaa; --edge: #97614c; --violet: #9e5235; --purple: #ffc591;
-    --desk: #27223d; --board: #3b2a29; --wood: #59322c; --wood-deep: #341d1b; --grain: #250f0d3b;
+    --desk: #27223d; --board: rgba(59, 42, 41, 0.82); --wood: #59322c; --wood-deep: #341d1b; --grain: #250f0d3b;
 }
 
 /* 2. sv-beach — Pelican Bay (driftwood, sunlit seafoam & coral) */
 body[data-skin='sv-beach'] {
     --ink: #253d47; --line: #49666e; --paper: #fff9e8; --shade: #cfd8c8; --soft: #e6f2ea;
     --shadow: #577880; --text: #4c6c75; --edge: #9ebcb8; --violet: #89dad4; --purple: #1e7378;
-    --desk: #cceef2; --board: #f2fbfa; --pink: #ffb699; --mint: #9de1d3; --blue: #9ed9ea; --yellow: #ffe29e;
+    --desk: #cceef2; --board: rgba(242, 251, 250, 0.8); --pink: #ffb699; --mint: #9de1d3; --blue: #9ed9ea; --yellow: #ffe29e;
     --gold: #ffb86c; --gold-lo: #d9833b; --gold-hi: #ffe3b3; --gold-ink: #3d2412;
     --title-ink: #1e3b45; --wood: #c29162; --wood-deep: #8c6241; --grain: #69432624;
     --brass: #ffd978; --brass-edge: #7b532d; --brass-shade: #cc8b3e;
@@ -147,28 +147,28 @@ body[data-skin='sv-beach'] {
 body.dark[data-skin='sv-beach'] {
     --ink: #dff6f4; --paper: #213b47; --line: #11242d; --shade: #162c36; --soft: #2e4f5c;
     --shadow: #0e1e26; --text: #b2d7dc; --edge: #4e7d8a; --violet: #2b757d; --purple: #8beae0;
-    --desk: #12283c; --board: #1a303b; --wood: #4f3a2c; --wood-deep: #2a1f1b; --grain: #101d243b;
+    --desk: #12283c; --board: rgba(26, 48, 59, 0.82); --wood: #4f3a2c; --wood-deep: #2a1f1b; --grain: #101d243b;
 }
 
 /* 3. sv-autumn — Autumn Harvest (burnished maple, pumpkin amber & cider wood) */
 body[data-skin='sv-autumn'] {
     --ink: #472014; --line: #5c2716; --paper: #ffeed0; --shade: #dfa05f; --soft: #ffda9d;
     --shadow: #7d3217; --text: #7a4228; --edge: #cf8448; --violet: #f59c5b; --purple: #9e3d19;
-    --desk: #f5cf9c; --board: #fff3dd; --pink: #f49574; --mint: #d7be6e; --blue: #f7b56b; --yellow: #ffcf66;
+    --desk: #f5cf9c; --board: rgba(255, 243, 221, 0.8); --pink: #f49574; --mint: #d7be6e; --blue: #f7b56b; --yellow: #ffcf66;
     --gold: #f5a63d; --gold-lo: #c96c1f; --gold-hi: #ffdb94; --gold-ink: #451c0d;
     --title-ink: #471c0e; --wood: #b85b2c; --wood-deep: #7f331c; --grain: #6b241028;
 }
 body.dark[data-skin='sv-autumn'] {
     --ink: #ffe5c4; --paper: #422520; --line: #24100d; --shade: #2c1613; --soft: #593228;
     --shadow: #210e0c; --text: #ecc09a; --edge: #8e513a; --violet: #9e4725; --purple: #ffad70;
-    --desk: #2e1d2b; --board: #331e1b; --wood: #59291d; --wood-deep: #301511; --grain: #1c090744;
+    --desk: #2e1d2b; --board: rgba(51, 30, 27, 0.82); --wood: #59291d; --wood-deep: #301511; --grain: #1c090744;
 }
 
 /* 4. sv-winter — Snowy Starlight (frosted pine, glacier blue & hearth amber) */
 body[data-skin='sv-winter'] {
     --ink: #1e3247; --line: #344d68; --paper: #f3f8fd; --shade: #bfd2e5; --soft: #dfecf8;
     --shadow: #476585; --text: #46627d; --edge: #99b6d1; --violet: #9cccf2; --purple: #2c6294;
-    --desk: #d6e9f8; --board: #f4f9ff; --pink: #d0c7f2; --mint: #a8dfdc; --blue: #a9d3f4; --yellow: #ffe299;
+    --desk: #d6e9f8; --board: rgba(244, 249, 255, 0.8); --pink: #d0c7f2; --mint: #a8dfdc; --blue: #a9d3f4; --yellow: #ffe299;
     --gold: #ffcf69; --gold-lo: #d49235; --gold-hi: #fff0b8; --gold-ink: #38240e;
     --title-ink: #1a2f45; --wood: #6b88a8; --wood-deep: #486280; --grain: #263d5924;
     --brass: #ffe58f; --brass-edge: #46607d; --brass-shade: #c79d44; --frame-shadow: #1b2f4555;
@@ -176,14 +176,14 @@ body[data-skin='sv-winter'] {
 body.dark[data-skin='sv-winter'] {
     --ink: #e4f2ff; --paper: #1e2d42; --line: #0e1726; --shade: #142033; --soft: #2b3f59;
     --shadow: #0b1220; --text: #b7d2eb; --edge: #4f6f94; --violet: #37618c; --purple: #9bd6ff;
-    --desk: #111c33; --board: #18263a; --wood: #2f4561; --wood-deep: #1b293d; --grain: #0a122040;
+    --desk: #111c33; --board: rgba(24, 38, 58, 0.82); --wood: #2f4561; --wood-deep: #1b293d; --grain: #0a122040;
 }
 
 /* 5. sv-mines — Crystal Mines (mine timber, lantern gold & amethyst cavern) */
 body[data-skin='sv-mines'] {
     --ink: #332042; --line: #49315c; --paper: #f5ecf9; --shade: #cbb8db; --soft: #e6d7f2;
     --shadow: #573b6e; --text: #5b4370; --edge: #ab92c2; --violet: #caa3f2; --purple: #6b3ea1;
-    --desk: #dfd4ed; --board: #f9f3fc; --pink: #e2a4e0; --mint: #93dcd4; --blue: #b9b5f2; --yellow: #ffd985;
+    --desk: #dfd4ed; --board: rgba(249, 243, 252, 0.8); --pink: #e2a4e0; --mint: #93dcd4; --blue: #b9b5f2; --yellow: #ffd985;
     --gold: #ffca5c; --gold-lo: #cc8b2c; --gold-hi: #ffeba8; --gold-ink: #3b2210;
     --title-ink: #2c1a3b; --wood: #735470; --wood-deep: #4c364f; --grain: #2d18362a;
     --brass: #ffd86b; --brass-edge: #5c3d29; --brass-shade: #c4882f; --frame-shadow: #24133366;
@@ -191,14 +191,14 @@ body[data-skin='sv-mines'] {
 body.dark[data-skin='sv-mines'] {
     --ink: #f1e6ff; --paper: #2c223b; --line: #160f21; --shade: #1f162b; --soft: #3c2f52;
     --shadow: #130c1c; --text: #cbb8e6; --edge: #655085; --violet: #684399; --purple: #d2a8ff;
-    --desk: #181226; --board: #241b33; --wood: #47334a; --wood-deep: #291c2e; --grain: #10081748;
+    --desk: #181226; --board: rgba(36, 27, 51, 0.82); --wood: #47334a; --wood-deep: #291c2e; --grain: #10081748;
 }
 
 /* 6. sv-island — Ginger Island Volcano (volcanic basalt, glowing magma & ember gold) */
 body[data-skin='sv-island'] {
     --ink: #3b1c14; --line: #4f251b; --paper: #fff1dc; --shade: #dec0a4; --soft: #fae0c8;
     --shadow: #6e311f; --text: #6e4535; --edge: #c79a7d; --violet: #ff9c6e; --purple: #a83c20;
-    --desk: #f5d8c4; --board: #fff3e4; --pink: #ff8f73; --mint: #89dbb8; --blue: #f7b87e; --yellow: #ffd070;
+    --desk: #f5d8c4; --board: rgba(255, 243, 228, 0.8); --pink: #ff8f73; --mint: #89dbb8; --blue: #f7b87e; --yellow: #ffd070;
     --gold: #ffa43b; --gold-lo: #cc6618; --gold-hi: #ffe094; --gold-ink: #3d180a;
     --title-ink: #381810; --wood: #8f4732; --wood-deep: #5e2a1e; --grain: #3d160e2e;
     --brass: #ffd266; --brass-edge: #662e14; --brass-shade: #cc7a29;
@@ -206,7 +206,7 @@ body[data-skin='sv-island'] {
 body.dark[data-skin='sv-island'] {
     --ink: #ffece0; --paper: #382124; --line: #1a0d10; --shade: #241417; --soft: #4d2e33;
     --shadow: #170a0d; --text: #e6bfb2; --edge: #7d4f52; --violet: #9e432b; --purple: #ff9e70;
-    --desk: #24141a; --board: #2c1a1d; --wood: #542824; --wood-deep: #2e1414; --grain: #1406074a;
+    --desk: #24141a; --board: rgba(44, 26, 29, 0.82); --wood: #542824; --wood-deep: #2e1414; --grain: #1406074a;
 }
 
 @media screen {

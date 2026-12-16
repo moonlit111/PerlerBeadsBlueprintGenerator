@@ -3,6 +3,24 @@ const PatternView = (() => {
     const { palette, code, ink } = BeadColors;
     const { canvas, validImage, download } = BeadFiles;
     const { part } = BeadGrid;
+    let dotShadow, boardDots, dotLine;
+    function stipple(ctx, color, step, size) {
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = step * 2;
+        const pen = tile.getContext('2d');
+        pen.fillStyle = color;
+        pen.fillRect(0, 0, size, size);
+        pen.fillRect(step, step, size, size);
+        return ctx.createPattern(tile, 'repeat');
+    }
+    function shadowPattern(ctx) {
+        return dotShadow || (dotShadow = stipple(ctx, '#180e2694', 2, 1));
+    }
+    function boardPattern(ctx, line) {
+        if (boardDots && dotLine === line) return boardDots;
+        dotLine = line;
+        return (boardDots = stipple(ctx, line, 3, 1));
+    }
     function draw(ctx, p, x, y, s, options) {
         const {
             grid,
@@ -27,6 +45,12 @@ const PatternView = (() => {
         ctx.translate(x, y);
         ctx.fillStyle = options.paper || 'white';
         ctx.fillRect(0, 0, width, height);
+        if (!print) {
+            ctx.globalAlpha = 0.16;
+            ctx.fillStyle = boardPattern(ctx, line);
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalAlpha = 1;
+        }
         const startX = Math.max(0, Math.floor(-x / s)),
             startY = Math.max(0, Math.floor(-y / s));
         const endX = Math.min(w, Math.ceil(((options.viewportWidth ?? ctx.canvas.width) - x) / s)),
@@ -145,8 +169,10 @@ const PatternView = (() => {
         const css = getComputedStyle(document.body);
         const line = css.getPropertyValue('--ink'),
             paper = css.getPropertyValue('--board');
-        ctx.fillStyle = '#48316d3b';
-        ctx.fillRect(x + 4, y + 5, boardW, boardH);
+        // Dense pixelated dotted drop shadow only along outer bottom and right edges.
+        ctx.fillStyle = shadowPattern(ctx);
+        ctx.fillRect(x + boardW, y + 6, 8, boardH + 2);
+        if (boardW > 6) ctx.fillRect(x + 6, y + boardH, boardW - 6, 8);
         if (raw) {
             ctx.fillStyle = paper;
             ctx.fillRect(x, y, boardW, boardH);

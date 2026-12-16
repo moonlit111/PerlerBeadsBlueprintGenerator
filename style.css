@@ -27,7 +27,7 @@ html {
     --violet: #b49afa;
     --purple: #7450c2;
     --text: #655a7d;
-    --board: #fffcf2;
+    --board: rgba(255, 252, 242, 0.8);
     --desk: #e2d9f5;
     --edge: #cbbedf;
     --mint: #a6eac9;
@@ -49,7 +49,7 @@ body.dark {
     --purple: #d4bbff;
     --desk: #2b2543;
     --edge: #4f4566;
-    --board: #3b3650;
+    --board: rgba(59, 54, 80, 0.82);
     --shadow: #211d35;
 }
 body {
