@@ -72,22 +72,16 @@ const messages = {
     ],
     usePromptSize: ["套用提示词尺寸 {w}×{h}", "Use prompt size {w}×{h}", "套用提示詞尺寸 {w}×{h}", "指定サイズ {w}×{h} を適用"],
     promptNoBorder: [
-        "禁止添加黑色或深色描边、外轮廓线和画面边框，用相邻色块区分形状。",
-        "Do not add black or dark outlines, contour strokes or picture frames. Define shapes with adjacent color blocks.",
-        "禁止添加黑色或深色描邊、外輪廓線和畫面邊框，用相鄰色塊區分形狀。",
-        "黒や暗色の縁取り、輪郭線、外枠を加えず、隣り合う色面で形を表現します。"
-    ],
-    promptTight: [
-        "主体尽量铺满画布，不留整行或整列的透明空白。",
-        "Fill the canvas with the subject, leaving no fully transparent outer rows or columns.",
-        "主體盡量鋪滿畫布，不留整行或整列的透明空白。",
-        "モチーフを画面いっぱいに収め、外周に完全に透明な行や列を残しません。"
+        "禁止添加黑色描边或黑色边框。",
+        "Do not add black outlines or black borders.",
+        "禁止添加黑色描邊或黑色邊框。",
+        "黒い縁取りや黒い外枠は付けないでください。"
     ],
     promptGrid: [
-        "严格使用 {w} 列 × {h} 行等大正方格，一格一颗豆。输出前核对行列数，只允许将整图按整数倍最近邻放大。",
-        "Use exactly {w} columns × {h} rows of equal squares, one bead per cell. Verify both counts before output. Only upscale by integer factors using nearest-neighbor sampling.",
-        "嚴格使用 {w} 欄 × {h} 列等大正方格，一格一顆豆。輸出前核對行列數，只允許將整圖以整數倍最近鄰放大。",
-        "正確に横 {w} 列 × 縦 {h} 行の正方形マスで、1マスをビーズ1粒とします。出力前に行列数を確認し、拡大は整数倍の最近傍法に限ります。"
+        "严格按 {w} 列 × {h} 行逐格绘制，一格一颗豆。可适度等比缩放和裁剪画面以适配网格，保留主体关键特征。输出前核对行列数，不得增减。",
+        "Use exactly {w} columns × {h} rows, one bead per cell. You may scale the artwork proportionally and crop it moderately to fit the grid while preserving key features. Verify both counts before output without adding or removing rows or columns.",
+        "嚴格按 {w} 欄 × {h} 列逐格繪製，一格一顆豆。可適度等比縮放和裁剪畫面以適配網格，保留主體關鍵特徵。輸出前核對欄列數，不得增減。",
+        "横 {w} 列 × 縦 {h} 行を厳守し、1マスをビーズ1粒とします。主な特徴を保ちながら、縦横比を維持した拡大縮小や適度なトリミングで構図を調整できます。出力前に列数と行数が指定どおりか確認してください。"
     ],
     promptBgTransparent: [
         "每格只能是完全透明或一种完全不透明的纯色。方格等大、无缝、边缘对齐。",
@@ -174,10 +168,10 @@ const messages = {
         "アンチエイリアス、グラデーション、ディザ、質感、落ち影、遠近法は禁止です。罫線、色番号、文字、透かし、市松模様、丸いビーズ、ビーズの穴、プレートは描きません。"
     ],
     promptPaletteStrict: [
-        "只能从下表选色，严格使用所列 HEX。缺色时用表内最接近的颜色替代，高光也不例外。",
-        "Use only the exact HEX colors listed below. Replace any missing color with the closest listed option, including highlights.",
-        "只能從下表選色，嚴格使用所列 HEX。缺色時用表內最接近的顏色替代，高光也不例外。",
-        "下記の HEX 値のみを厳密に使用してください。足りない色はハイライトを含め表の中で最も近い色に置き換えます。"
+        "只能从下表选色，严格使用所列 HEX。缺色时用表内最接近的颜色替代，描边和高光也不例外。",
+        "Use only the exact HEX colors listed below. Replace any missing color with the closest listed option, including outlines and highlights.",
+        "只能從下表選色，嚴格使用所列 HEX。缺色時用表內最接近的顏色替代，描邊和高光也不例外。",
+        "下記の HEX 値のみを厳密に使用してください。足りない色は輪郭やハイライトを含め表の中で最も近い色に置き換えます。"
     ],
     promptPalette: ["{brand} 可用色表（{count} 个色号，色号=HEX）", "{brand} palette ({count} codes, code=HEX)", "{brand} 可用色表（{count} 個色號，色號=HEX）", "{brand} 使用可能色（{count} 件、色番号=HEX）"],
     tool_pan: ["拖动", "Pan", "拖動", "パン"],

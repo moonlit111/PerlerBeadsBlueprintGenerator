@@ -90,7 +90,7 @@ const BeadGeneration = (() => {
             : (sourceLimit && sourceLimit > 0 ? sourceLimit : 12);
         const background = opts.background ?? 'transparent';
         const connected = opts.connected ?? true;
-        const margin = opts.margin ?? false;
+        const margin = opts.margin ?? true;
         const includePalette = opts.includePalette ?? false;
         const subject = (opts.subject ?? '').trim();
 
@@ -131,7 +131,6 @@ const BeadGeneration = (() => {
         } else {
             parts.push(t(background === 'solid' ? 'promptSubjectCenterSolid' : 'promptSubjectCenter'));
             if (connected) parts.push(t(background === 'solid' ? 'promptConnectedSolid' : 'promptConnected'));
-            if (!margin && background === 'transparent') parts.push(t('promptTight'));
             if (margin && Math.min(w, h) >= 5) parts.push(t(background === 'solid' ? 'promptMarginSolid' : 'promptMargin'));
         }
 

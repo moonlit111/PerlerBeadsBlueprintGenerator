@@ -903,7 +903,7 @@
         background: 'transparent',
         colorLimit: 12,
         connected: true,
-        margin: false,
+        margin: true,
         includePalette: false,
     };
     function openPromptModal() {
@@ -1078,7 +1078,7 @@
             state.background = 'transparent';
             state.colorLimit = defaultLimit;
             state.connected = true;
-            state.margin = false;
+            state.margin = true;
             state.includePalette = false;
             state.subject = '';
             applyStateToControls();
