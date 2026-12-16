@@ -14,6 +14,20 @@ function draft() {
     };
 }
 
+test('trim only empty outer strips, retaining holes and detached edge pixels', () => {
+    const img = { width: 8, height: 6, data: new Uint8ClampedArray(8 * 6 * 4) };
+    assert.equal(D.contentBounds(img), null);
+    const alpha = (x, y, a) => img.data[4 * (8 * y + x) + 3] = a;
+    alpha(0, 0, 99);
+    alpha(3, 4, 100);
+    assert.deepEqual(D.contentBounds(img), { x: 3, y: 4, w: 1, h: 1 });
+    alpha(6, 1, 255);
+    assert.deepEqual(D.contentBounds(img), { x: 3, y: 1, w: 4, h: 4 });
+    alpha(0, 0, 255);
+    alpha(7, 5, 255);
+    assert.equal(D.contentBounds(img), null);
+});
+
 test('pixel resizing reuses the samples and changing method or source invalidates them', () => {
     const d = draft();
     const first = D.compute(d, palette);
@@ -85,11 +99,11 @@ test('default 58x58 prompt matches concise bead blueprint style and supports cus
     const d = { ...draft(), w: 58, h: 58, brand: 'MARD', allowed: ids, limit: 0 };
     const expected =
         '按附图绘制成一张可直接转为拼豆图纸的平面像素画。' +
-        '按 58 列 × 58 行逐格绘制，一格一颗豆。' +
+        '严格使用 58 列 × 58 行等大正方格，一格一颗豆。输出前核对行列数，只允许将整图按整数倍最近邻放大。禁止添加黑色或深色描边、外轮廓线和画面边框，用相邻色块区分形状。' +
         '每格只能是完全透明或一种完全不透明的纯色。方格等大、无缝、边缘对齐。' +
         '单个主体完整居中，轮廓清晰。' +
         '所有实色格必须通过上下左右相连，禁止悬空碎片和只靠对角接触的部分。细小装饰并入主体或省略。' +
-        '四周至少留一格透明边距。' +
+        '主体尽量铺满画布，不留整行或整列的透明空白。' +
         '尽量少用色，优先用 12 色以内完成，用成片色块表现明暗，优先保留关键特征的对比。' +
         '禁用抗锯齿、渐变、抖动、纹理、投影和透视。不要画网格线、色号、文字、水印、透明棋盘格、圆珠、孔洞或底板。';
     assert.equal(D.artPrompt(d, t), expected);
@@ -146,11 +160,13 @@ test('optional palette attachment disambiguates duplicate codes and all language
         const translate = i18n.t.bind({ currentLang: lang });
         for (const background of ['transparent', 'solid', 'scene']) {
             const text = D.artPrompt({ ...draft(), w: 58, h: 58 }, translate, { background });
+            assert.ok(text.includes(translate('promptNoBorder')));
             assert.doesNotMatch(text, /undefined|\{\w+\}/);
             assert.equal(text.match(/#[0-9A-F]{6}/g), null);
         }
         for (const brand of systems) {
             const text = D.artPrompt({ ...draft(), w: 58, h: 58, brand }, translate, { includePalette: true });
+            assert.ok(text.includes(translate('promptNoBorder')));
             assert.doesNotMatch(text, /undefined|\{\w+\}/);
             assert.deepEqual(text.match(/#[0-9A-F]{6}/g), ids.map((i) => palette[i].hex));
         }

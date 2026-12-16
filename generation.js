@@ -7,6 +7,25 @@ const BeadGeneration = (() => {
     const matching = typeof module === 'undefined' ? BeadMatching : require('./matching.js');
     const inspection = typeof module === 'undefined' ? BeadInspection : require('./inspection.js');
 
+    // Use the same alpha cutoff as sampling. Only trim complete outer strips.
+    function contentBounds({ width, height, data }) {
+        let left = width, top = height, right = -1, bottom = -1;
+        for (let y = 0; y < height; y++) {
+            const row = y * width;
+            let x = 0;
+            while (x < width && data[4 * (row + x) + 3] < 100) x++;
+            if (x === width) continue;
+            left = Math.min(left, x);
+            top = Math.min(top, y);
+            bottom = y;
+            x = width - 1;
+            while (data[4 * (row + x) + 3] < 100) x--;
+            right = Math.max(right, x);
+        }
+        if (right < 0 || (left === 0 && top === 0 && right === width - 1 && bottom === height - 1)) return null;
+        return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+    }
+
     function regular(source, cols, rows) {
         return { cols, rows, dx: source.width / cols, dy: source.height / rows, ox: 0, oy: 0 };
     }
@@ -71,7 +90,7 @@ const BeadGeneration = (() => {
             : (sourceLimit && sourceLimit > 0 ? sourceLimit : 12);
         const background = opts.background ?? 'transparent';
         const connected = opts.connected ?? true;
-        const margin = opts.margin ?? true;
+        const margin = opts.margin ?? false;
         const includePalette = opts.includePalette ?? false;
         const subject = (opts.subject ?? '').trim();
 
@@ -103,6 +122,7 @@ const BeadGeneration = (() => {
         const parts = [
             subject ? t('promptOpenSubject', { subject }) : t('promptOpenRef'),
             t('promptGrid', { w, h }),
+            t('promptNoBorder'),
             t(background === 'scene' ? 'promptBgScene' : background === 'solid' ? 'promptBgSolid' : 'promptBgTransparent'),
         ];
 
@@ -111,6 +131,7 @@ const BeadGeneration = (() => {
         } else {
             parts.push(t(background === 'solid' ? 'promptSubjectCenterSolid' : 'promptSubjectCenter'));
             if (connected) parts.push(t(background === 'solid' ? 'promptConnectedSolid' : 'promptConnected'));
+            if (!margin && background === 'transparent') parts.push(t('promptTight'));
             if (margin && Math.min(w, h) >= 5) parts.push(t(background === 'solid' ? 'promptMarginSolid' : 'promptMargin'));
         }
 
@@ -185,6 +206,6 @@ const BeadGeneration = (() => {
             history.shift();
     }
 
-    return { regular, manual, scan, sync, compute, remember, artPrompt, lockSource };
+    return { contentBounds, regular, manual, scan, sync, compute, remember, artPrompt, lockSource };
 })();
 if (typeof module !== 'undefined') module.exports = BeadGeneration;

@@ -326,6 +326,13 @@
             allowed: project.allowed,
         };
         scan(kind, config);
+        if (fresh) {
+            const bounds = generation.contentBounds(draft.data);
+            if (bounds) {
+                const { x, y, w, h } = bounds;
+                transform(w, h, (ctx, img) => ctx.drawImage(img, -x, -y));
+            }
+        }
     }
     function scan(kind, config) {
         cancelSelection();
@@ -347,6 +354,7 @@
         const d = draft,
             g = d.grid;
         for (const b of all('[data-kind]')) active(b, b.dataset.kind === d.kind);
+        showPromptSize();
         $('pixelGridCols').value = d.w;
         $('pixelGridRows').value = d.h;
         $('colorMethod').value = d.method;
@@ -882,13 +890,20 @@
         }
         update();
     }
+    let promptSize = null;
+    function showPromptSize() {
+        const btn = $('applyPromptSize');
+        btn.hidden = !promptSize;
+        if (promptSize) btn.textContent = t('usePromptSize', promptSize);
+    }
+    on('applyPromptSize', () => changeSize(promptSize.w, promptSize.h));
     const promptPrefs = {
         w: 58,
         h: 58,
         background: 'transparent',
         colorLimit: 12,
         connected: true,
-        margin: true,
+        margin: false,
         includePalette: false,
     };
     function openPromptModal() {
@@ -1063,7 +1078,7 @@
             state.background = 'transparent';
             state.colorLimit = defaultLimit;
             state.connected = true;
-            state.margin = true;
+            state.margin = false;
             state.includePalette = false;
             state.subject = '';
             applyStateToControls();
@@ -1152,6 +1167,9 @@
 
         async function copy() {
             if (copyBtn.disabled) return;
+            // Also expose the size when clipboard access requires manual copying.
+            promptSize = { w: state.w, h: state.h };
+            showPromptSize();
             const summary = t('promptCopiedInfo', { w: state.w, h: state.h }) +
                 (state.includePalette ? ' · ' + paletteInfo : '');
             try {

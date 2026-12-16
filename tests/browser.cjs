@@ -209,6 +209,30 @@ async function testPrompts(browser) {
     assert.equal(await copied(), preview);
     await click('#cancelDraft');
 
+    const padded = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 40;
+        canvas.height = 30;
+        const ctx = canvas.getContext('2d');
+        ctx.fillRect(16, 9, 5, 3);
+        ctx.clearRect(18, 10, 1, 1);
+        return canvas.toDataURL().split(',')[1];
+    });
+    await page.setInputFiles('#imageInput', {
+        name: 'padded.png', mimeType: 'image/png', buffer: Buffer.from(padded, 'base64'),
+    });
+    await el('#applyPromptSize').waitFor();
+    const outputSize = () => page.evaluate(() => ['pixelGridCols', 'pixelGridRows'].map(
+        (id) => document.getElementById(id).valueAsNumber
+    ));
+    assert.deepEqual(await outputSize(), [5, 3]);
+    await click('#applyPromptSize');
+    assert.deepEqual(await outputSize(), [29, 26]);
+    await click('#undoImageBtn');
+    await page.locator('#candidates button', { hasText: '40×30' }).click();
+    assert.deepEqual(await outputSize(), [40, 30]);
+    await click('#cancelDraft');
+
     await page.setViewportSize({ width: 320, height: 648 });
     await page.evaluate(() => {
         navigator.clipboard.writeText = async () => { throw new Error('denied'); };
