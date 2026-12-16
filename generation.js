@@ -58,33 +58,78 @@ const BeadGeneration = (() => {
         if (!Number.isInteger(limit) || limit < 0 || limit > max) throw Error('invalidLimit');
     }
 
-    // A draft has its own limit. An applied project keeps it in config.
-    function artPrompt({ w, h, brand, allowed, config, limit = config?.limit ?? 0 }, t, subject = '') {
-        validateOutput(w, h, limit, colors.ids.length);
-        if (!allowed.length) throw Error('invalidPalette');
-        const codes = allowed.map((id) => colors.code(id, brand));
-        const counts = new Map();
-        for (const code of codes) counts.set(code, (counts.get(code) || 0) + 1);
-        const hex = new Set();
-        const entries = allowed.map((id, i) => {
-            const color = colors.palette[id];
-            hex.add(color.hex);
-            // Some brand labels refer to multiple MARD colors.
-            const duplicate = counts.get(codes[i]) > 1;
-            return codes[i] + (duplicate ? '(MARD ' + color.id + ')' : '') + '=' + color.hex;
-        });
-        const max = Math.min(limit || hex.size, hex.size);
-        return [
-            t('promptSubject', { subject: subject.trim() || t('promptPlaceholder') }),
+    // Build a concise, customizable AI pixel-art prompt from project/draft settings and user options.
+    function artPrompt(source, t, options = {}) {
+        const opts = typeof options === 'string' ? { subject: options } : (options || {});
+        const w = opts.w ?? source.w;
+        const h = opts.h ?? source.h;
+        const brand = opts.brand ?? source.brand;
+        const allowed = opts.allowed ?? source.allowed;
+        const sourceLimit = source.limit ?? source.config?.limit;
+        const colorLimit = opts.colorLimit !== undefined
+            ? opts.colorLimit
+            : (sourceLimit && sourceLimit > 0 ? sourceLimit : 12);
+        const background = opts.background ?? 'transparent';
+        const connected = opts.connected ?? true;
+        const margin = opts.margin ?? true;
+        const includePalette = opts.includePalette ?? false;
+        const subject = (opts.subject ?? '').trim();
+
+        validateOutput(w, h, colorLimit, colors.ids.length);
+        if (!['transparent', 'solid', 'scene'].includes(background)) throw Error('invalidBackground');
+
+        let entries = null;
+        let uniqueHexCount = 0;
+        if (includePalette) {
+            if (!allowed?.length) throw Error('invalidPalette');
+            const codes = allowed.map((id) => colors.code(id, brand));
+            const counts = new Map();
+            for (const code of codes) counts.set(code, (counts.get(code) || 0) + 1);
+            const hex = new Set();
+            entries = allowed.map((id, i) => {
+                const color = colors.palette[id];
+                hex.add(color.hex);
+                // Some brand labels refer to multiple MARD colors.
+                const duplicate = counts.get(codes[i]) > 1;
+                return codes[i] + (duplicate ? '(MARD ' + color.id + ')' : '') + '=' + color.hex;
+            });
+            uniqueHexCount = hex.size;
+        }
+
+        const effectiveMax = includePalette
+            ? Math.min(colorLimit || uniqueHexCount, uniqueHexCount)
+            : colorLimit;
+
+        const parts = [
+            subject ? t('promptOpenSubject', { subject }) : t('promptOpenRef'),
             t('promptGrid', { w, h }),
-            t('promptShape') + (Math.min(w, h) >= 5 ? ' ' + t('promptMargin') : ''),
-            t('promptColors', { max }) + ' ' + t(max === 1 ? 'promptSilhouette' : 'promptContrast'),
-            !limit && max > 12 ? t('promptSimple') : '',
-            t('promptAvoid'),
+            t(background === 'scene' ? 'promptBgScene' : background === 'solid' ? 'promptBgSolid' : 'promptBgTransparent'),
+        ];
+
+        if (background === 'scene') {
+            parts.push(t('promptSceneComp'));
+        } else {
+            parts.push(t(background === 'solid' ? 'promptSubjectCenterSolid' : 'promptSubjectCenter'));
+            if (connected) parts.push(t(background === 'solid' ? 'promptConnectedSolid' : 'promptConnected'));
+            if (margin && Math.min(w, h) >= 5) parts.push(t(background === 'solid' ? 'promptMarginSolid' : 'promptMargin'));
+        }
+
+        if (effectiveMax === 1) parts.push(t('promptSilhouette'));
+        else if (effectiveMax > 1) parts.push(t('promptColorCap', { max: effectiveMax }));
+        else parts.push(t('promptColorFree'));
+
+        parts.push(t('promptAvoid'));
+
+        const joiner = /[。！？]$/.test(parts[0]) ? '' : ' ';
+        const main = parts.join(joiner);
+        if (!includePalette) return main;
+
+        return [
+            main,
+            t('promptPaletteStrict'),
             t('promptPalette', { brand, count: entries.length }),
             entries.join(' '),
-            t('promptCheck', { w, h, max }),
-        ].filter(Boolean).join('\n');
+        ].join('\n');
     }
 
     function lockSource(d) {

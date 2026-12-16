@@ -32,61 +32,141 @@ const messages = {
     msg_click_to_identify: ["点击画布任意位置识别颜色", "Click canvas to identify color", "點擊畫布任意位置識別顏色", "キャンバスをクリックして色を識別"],
     btn_upload: ["上传图片", "Upload Image", "上傳圖片", "画像アップロード"],
     btn_select_colors: ["选择颜色", "Select Colors", "選擇顏色", "色選択"],
-    copyPrompt: ["复制 AI 提示词", "Copy AI prompt", "複製 AI 提示詞", "AI 指示をコピー"],
-    previewPrompt: ["填写主体并预览提示词", "Set subject and preview prompt", "填寫主體並預覽提示詞", "題材を入力して指示を確認"],
-    promptTitle: ["AI 像素画提示词", "AI pixel art prompt", "AI 像素畫提示詞", "AI ドット絵の指示"],
-    promptInput: ["主体（可选）", "Subject (optional)", "主體（選填）", "題材（任意）"],
-    promptExample: ["例如，抱着草莓的小水獭", "An otter holding a strawberry", "例如，抱著草莓的小水獺", "例「いちごを抱えたカワウソ」"],
-    promptInfo: ["{brand} · {count} 个色号 · {w} × {h}", "{brand} · {count} codes · {w} × {h}", "{brand} · {count} 個色號 · {w} × {h}", "{brand} · 色番号 {count} 件 · {w} × {h}"],
+    promptTrigger: ["AI 转写提示词", "AI Pixel Prompt", "AI 轉寫提示詞", "AI ドット絵指示"],
+    copyPrompt: ["复制提示词", "Copy prompt", "複製提示詞", "指示をコピー"],
+    promptReset: ["恢复默认", "Reset", "恢復預設", "リセット"],
+    promptTitle: ["AI 转写像素画提示词", "AI pixel art prompt", "AI 轉寫像素畫提示詞", "AI ドット絵変換の指示"],
+    promptSizeLabel: ["图片大小（格数）", "Grid size (cells)", "圖片大小（格數）", "サイズ（マス数）"],
+    promptCurrentSize: ["当前 {w}×{h}", "Current {w}×{h}", "目前 {w}×{h}", "現在 {w}×{h}"],
+    promptBgLabel: ["背景设置", "Background", "背景設定", "背景設定"],
+    promptBgOptTransparent: ["透明背景", "Transparent", "透明背景", "透明背景"],
+    promptBgOptSolid: ["纯色背景", "Solid", "純色背景", "単色背景"],
+    promptBgOptScene: ["保留背景", "Keep scene", "保留背景", "背景あり"],
+    promptColorLimitLabel: ["颜色数上限（0 = 不限）", "Max colors (0 = any)", "顏色數上限（0 = 不限）", "色数上限（0 = 制限なし）"],
+    promptUnlimited: ["不限", "Any", "不限", "無制限"],
+    promptOptConnected: ["主体连通（防断豆）", "Connected pieces (no floating beads)", "主體連通（防斷豆）", "パーツを連結（孤立防止）"],
+    promptOptMargin: ["四周留一格边距", "1-cell outer margin", "四周留一格邊距", "四辺に1マス余白"],
+    promptOptPalette: ["附带当前色号表", "Include current palette HEX list", "附帶目前色號表", "現在の色表（HEX）を添付"],
+    promptInput: ["主体描述（可选）", "Subject (optional)", "主體描述（選填）", "題材（任意）"],
+    promptExample: ["留空默认按附图绘制，例如：抱着草莓的小水獭", "Leave blank to redraw an attached image, e.g. otter with strawberry", "留空預設按附圖繪製，例如：抱著草莓的小水獺", "空欄なら添付画像を参照（例：いちごを持つカワウソ）"],
+    promptInfo: ["{brand} · {count} 个色号", "{brand} · {count} codes", "{brand} · {count} 個色號", "{brand} · 色番号 {count} 件"],
+    promptCopiedInfo: ["{w} × {h}", "{w} × {h}", "{w} × {h}", "{w} × {h}"],
     promptManual: ["无法自动复制，请手动复制下方文字。", "Automatic copy failed. Copy the text below manually.", "無法自動複製，請手動複製下方文字。", "自動コピーできません。下の文章を手動でコピーしてください。"],
     promptHelp: [
-        "只复制文字。粘贴到绘图 AI 后补充主体或附图。用「识别像素画」导入结果，核对格数和颜色。",
-        "Only text is copied. Add a subject or reference in your image generator. Import the result as pixel art and check the grid and colors.",
-        "只複製文字。貼到繪圖 AI 後補充主體或附圖。用「識別像素畫」匯入結果，核對格數和顏色。",
-        "文章のみコピーします。画像生成 AI に題材か参考画像を追加し、結果を「ドット絵」から読み込んでマス数と色を確認してください。"
+        "复制文字后粘贴到绘图 AI 并附上参考图。生成完成后，用「识别像素画」导入并核对格数和颜色。",
+        "Copy the prompt into your image AI along with your reference image, then import the result via Pixel art to inspect the grid and colors.",
+        "複製文字後貼到繪圖 AI 並附上參考圖。生成完成後，用「識別像素畫」匯入並核對格數和顏色。",
+        "文章を画像生成 AI に貼り付けて参考画像を添えてください。生成後は「ドット絵」から読み込んでマス数と色を確認できます。"
     ],
-    promptPlaceholder: ["【在这里填写主体，或按附图绘制】", "[describe the subject here or use the attached reference]", "【在這裡填寫主體，或按附圖繪製】", "【ここに題材を記入、または添付画像を参照】"],
-    promptSubject: [
-        "请将「{subject}」画成一张可直接转为拼豆图纸的平面像素画。只输出一张透明背景的 PNG。",
-        "Draw “{subject}” as flat pixel art for a fuse bead pattern. Return only one transparent PNG.",
-        "請將「{subject}」畫成一張可直接轉為拼豆圖紙的平面像素畫。只輸出一張透明背景的 PNG。",
-        "「{subject}」をアイロンビーズ用の平面ドット絵にしてください。背景が透明な PNG を1枚だけ出力してください。"
+    promptOpenRef: [
+        "按附图绘制成一张可直接转为拼豆图纸的平面像素画。",
+        "Redraw the attached image as flat pixel art ready to convert into a fuse bead pattern.",
+        "按附圖繪製成一張可直接轉為拼豆圖紙的平面像素畫。",
+        "添付画像をアイロンビーズ図案にそのまま変換できる平面ドット絵として描いてください。"
+    ],
+    promptOpenSubject: [
+        "请将「{subject}」绘制成一张可直接转为拼豆图纸的平面像素画。",
+        "Draw “{subject}” as flat pixel art ready to convert into a fuse bead pattern.",
+        "請將「{subject}」繪製成一張可直接轉為拼豆圖紙的平面像素畫。",
+        "「{subject}」をアイロンビーズ図案にそのまま変換できる平面ドット絵として描いてください。"
     ],
     promptGrid: [
-        "按 {w} 列 × {h} 行逐格绘制，一格一颗豆。若能运行代码，请直接按色表索引绘制像素矩阵。每格只能是完全透明或一种完全不透明的纯色。方格等大、无缝、边缘对齐。仅可用最近邻插值等比放大整数倍。",
-        "Draw exactly {w} columns × {h} rows, one square pixel per bead. If you can run code, render a matrix of palette indices directly. Use equally sized, aligned, gapless cells, each fully transparent or one solid opaque color. Enlarge only by a uniform integer factor with nearest-neighbor sampling.",
-        "按 {w} 欄 × {h} 列逐格繪製，一格一顆豆。若能執行程式碼，請直接按色表索引繪製像素矩陣。每格只能是完全透明或一種完全不透明的純色。方格等大、無縫、邊緣對齊。僅可用最近鄰插值等比放大整數倍。",
-        "横 {w} マス × 縦 {h} マスで描き、1マスをビーズ1個に対応させます。コードを実行できる場合は色表のインデックス配列から直接描画してください。同じ大きさの正方形を隙間なく並べ、各マスは完全な透明か不透明な単色にします。拡大は縦横同じ整数倍のニアレストネイバー法のみです。"
+        "按 {w} 列 × {h} 行逐格绘制，一格一颗豆。",
+        "Draw cell by cell on a {w} columns × {h} rows grid, one bead per cell.",
+        "按 {w} 欄 × {h} 列逐格繪製，一格一顆豆。",
+        "横 {w} 列 × 縦 {h} 行で1マスずつ描き、1マスをビーズ1粒に対応させます。"
     ],
-    promptShape: [
-        "单个主体完整居中，轮廓清晰。所有实色格必须通过上下左右相连，禁止悬空碎片和只靠对角接触的部分。细小装饰并入主体或省略。",
-        "Center one complete subject with a clear silhouette. All opaque cells must form one edge-connected piece. No detached pixels or corner-only joins. Attach tiny details to the subject or omit them.",
-        "單個主體完整置中，輪廓清晰。所有實色格必須透過上下左右相連，禁止懸空碎片和只靠對角接觸的部分。細小裝飾併入主體或省略。",
-        "輪郭の明確な題材を1つ、切れないよう中央に配置します。全ての不透明なマスを上下左右でひとつなぎにし、孤立や斜めだけの接続を避けます。小さな飾りは本体につなげるか省きます。"
+    promptBgTransparent: [
+        "每格只能是完全透明或一种完全不透明的纯色。方格等大、无缝、边缘对齐。",
+        "Each cell must be either fully transparent or one completely opaque solid color. Cells must be equal-sized, seamless, and edge-aligned.",
+        "每格只能是完全透明或一種完全不透明的純色。方格等大、無縫、邊緣對齊。",
+        "各マスは完全な透明か、完全に不透明な単色のみにします。マスは均等な大きさで、隙間なく端を揃えます。"
     ],
-    promptMargin: ["四周至少留一格透明边距。", "Leave at least one transparent cell on every side.", "四周至少留一格透明邊距。", "四辺に最低1マスの透明な余白を残します。"],
-    promptColors: [
-        "只能从下表选色，严格使用所列 HEX，最多 {max} 种实色，透明不计。尽量少用色。缺色时用表内最接近的颜色替代，描边和高光也不例外。",
-        "Use only the exact HEX values listed below, at most {max} opaque colors. Transparency is free. Use as few as necessary. Replace missing colors with the closest listed choice, including outlines and highlights.",
-        "只能從下表選色，嚴格使用所列 HEX，最多 {max} 種實色，透明不計。盡量少用色。缺色時用表內最接近的顏色替代，描邊和高光也不例外。",
-        "下記の HEX 値のみを使い、透明を除き最大 {max} 色に抑えます。必要最小限の色を選び、輪郭やハイライトを含め、足りない色は表の中で最も近い色に置き換えます。"
+    promptBgSolid: [
+        "画面铺满完全不透明的纯色方格，背景统一为一种简洁纯色，不留透明格。方格等大、无缝、边缘对齐。",
+        "Fill the entire grid with completely opaque solid-color cells using one clean uniform background color and no transparent cells. Cells must be equal-sized, seamless, and edge-aligned.",
+        "畫面鋪滿完全不透明的純色方格，背景統一為一種簡潔純色，不留透明格。方格等大、無縫、邊緣對齊。",
+        "画面全体を完全に不透明な単色マスで埋め、背景は1色のシンプルな単色に統一し透明マスを残しません。マスは均等な大きさで、隙間なく端を揃えます。"
     ],
-    promptSilhouette: ["只画单色剪影，靠外形辨认。", "Draw a recognizable single-color silhouette.", "只畫單色剪影，靠外形辨認。", "形だけで判別できる単色のシルエットにします。"],
-    promptContrast: ["用成片色块表现明暗，优先保留关键特征的对比。", "Use solid clusters for shading and preserve contrast in key features.", "用成片色塊表現明暗，優先保留關鍵特徵的對比。", "明暗はまとまった色面で表し、重要な特徴のコントラストを優先します。"],
-    promptSimple: ["优先用 12 色以内完成，只有关键特征难以辨认时才增加颜色。", "Aim for 12 colors or fewer. Add more only if needed to keep key features recognizable.", "優先用 12 色以內完成，只有關鍵特徵難以辨認時才增加顏色。", "まず12色以内で描き、重要な特徴が判別しにくい場合のみ色を追加します。"],
+    promptBgScene: [
+        "包含完整背景并铺满全部方格，每格只能是一种完全不透明的纯色，不留透明格。方格等大、无缝、边缘对齐。",
+        "Include the full background filling every cell, with each cell being one completely opaque solid color and no transparent cells. Cells must be equal-sized, seamless, and edge-aligned.",
+        "包含完整背景並鋪滿全部方格，每格只能是一種完全不透明的純色，不留透明格。方格等大、無縫、邊緣對齊。",
+        "背景も含めて全マスを埋め、各マスは完全に不透明な単色のみとし透明マスを残しません。マスは均等な大きさで、隙間なく端を揃えます。"
+    ],
+    promptSubjectCenter: [
+        "单个主体完整居中，轮廓清晰。",
+        "Center one complete subject with a clear silhouette.",
+        "單個主體完整置中，輪廓清晰。",
+        "輪郭の明確な単一のモチーフを中央に収めます。"
+    ],
+    promptSubjectCenterSolid: [
+        "单个主体完整居中，轮廓清晰，与背景形成明显对比。",
+        "Center one complete subject with a clear silhouette that contrasts clearly against the solid background.",
+        "單個主體完整置中，輪廓清晰，與背景形成明顯對比。",
+        "輪郭の明確な単一のモチーフを中央に収め、単色背景と明確なコントラストをつけます。"
+    ],
+    promptSceneComp: [
+        "保留主体与背景的清晰层次，主体突出，轮廓清晰，背景简化为大块纯色，避免杂乱噪点和零散孤立像素。",
+        "Keep clear separation between the subject and background with a crisp silhouette, simplifying the background into large solid color blocks without clutter or stray pixels.",
+        "保留主體與背景的清晰層次，主體突出，輪廓清晰，背景簡化為大塊純色，避免雜亂噪點和零散孤立像素。",
+        "主役と背景の階層を明確にし、輪郭をはっきりさせ、背景は大きな単色面に簡略化してノイズや孤立ピクセルを避けます。"
+    ],
+    promptConnected: [
+        "所有实色格必须通过上下左右相连，禁止悬空碎片和只靠对角接触的部分。细小装饰并入主体或省略。",
+        "All opaque cells must connect orthogonally (up, down, left, right), with no floating fragments or diagonal-only joins. Merge tiny details into the subject or omit them.",
+        "所有實色格必須透過上下左右相連，禁止懸空碎片和只靠對角接觸的部分。細小裝飾併入主體或省略。",
+        "すべての不透明マスは上下左右で連結させ、浮いた破片や斜めのみの接続を禁止します。細かい装飾は本体に統合するか省略します。"
+    ],
+    promptConnectedSolid: [
+        "主体实色格必须通过上下左右相连，禁止悬空碎片和只靠对角接触的部分。细小装饰并入主体或省略。",
+        "All subject cells must connect orthogonally (up, down, left, right), with no floating fragments or diagonal-only joins. Merge tiny details into the subject or omit them.",
+        "主體實色格必須透過上下左右相連，禁止懸空碎片和只靠對角接觸的部分。細小裝飾併入主體或省略。",
+        "モチーフのマスは上下左右で連結させ、浮いた破片や斜めのみの接続を禁止します。細かい装飾は本体に統合するか省略します。"
+    ],
+    promptMargin: [
+        "四周至少留一格透明边距。",
+        "Leave at least one transparent cell of margin on all four sides.",
+        "四周至少留一格透明邊距。",
+        "四辺に最低1マスの透明な余白を残します。"
+    ],
+    promptMarginSolid: [
+        "主体四周至少留一格背景边距。",
+        "Leave at least one cell of background margin around all four sides of the subject.",
+        "主體四周至少留一格背景邊距。",
+        "モチーフの周囲に最低1マスの背景余白を残します。"
+    ],
+    promptSilhouette: [
+        "只画单色剪影，靠外形辨认。",
+        "Draw a recognizable single-color silhouette.",
+        "只畫單色剪影，靠外形辨認。",
+        "形だけで判別できる単色のシルエットにします。"
+    ],
+    promptColorCap: [
+        "尽量少用色，优先用 {max} 色以内完成，用成片色块表现明暗，优先保留关键特征的对比。",
+        "Use as few colors as possible, aiming for {max} colors or fewer, using solid color blocks for shading while preserving contrast in key features.",
+        "盡量少用色，優先用 {max} 色以內完成，用成片色塊表現明暗，優先保留關鍵特徵的對比。",
+        "できるだけ少ない色数で、優先的に {max} 色以内で仕上げ、まとまった色面で明暗を表し、重要な特徴のコントラストを優先します。"
+    ],
+    promptColorFree: [
+        "尽量少用色，用成片色块表现明暗，优先保留关键特征的对比。",
+        "Use as few colors as possible, using solid color blocks for shading while preserving contrast in key features.",
+        "盡量少用色，用成片色塊表現明暗，優先保留關鍵特徵的對比。",
+        "できるだけ少ない色数で、まとまった色面で明暗を表し、重要な特徴のコントラストを優先します。"
+    ],
     promptAvoid: [
         "禁用抗锯齿、渐变、抖动、纹理、投影和透视。不要画网格线、色号、文字、水印、透明棋盘格、圆珠、孔洞或底板。",
-        "No anti-aliasing, gradients, dithering, textures, cast shadows or perspective. Do not draw grid lines, codes, text, watermarks, a checkerboard, round beads, bead holes or pegboards.",
+        "No anti-aliasing, gradients, dithering, textures, cast shadows, or perspective. Do not draw grid lines, color codes, text, watermarks, transparency checkerboards, round beads, bead holes, or pegboards.",
         "禁用抗鋸齒、漸層、抖色、紋理、投影和透視。不要畫網格線、色號、文字、浮水印、透明棋盤格、圓珠、孔洞或底板。",
         "アンチエイリアス、グラデーション、ディザ、質感、落ち影、遠近法は禁止です。罫線、色番号、文字、透かし、市松模様、丸いビーズ、ビーズの穴、プレートは描きません。"
     ],
-    promptPalette: ["{brand} 可用色表（{count} 个色号，色号=HEX）", "{brand} palette ({count} codes, code=HEX)", "{brand} 可用色表（{count} 個色號，色號=HEX）", "{brand} 使用可能色（{count} 件、色番号=HEX）"],
-    promptCheck: [
-        "输出前逐格检查 {w} × {h} 的尺寸、透明背景、连通性及最多 {max} 色的限制。修正所有表外颜色后再输出。",
-        "Before export, verify the {w} × {h} grid, transparency, connectivity and {max}-color limit. Correct every unlisted color.",
-        "輸出前逐格檢查 {w} × {h} 的尺寸、透明背景、連通性及最多 {max} 色的限制。修正所有表外顏色後再輸出。",
-        "出力前に {w} × {h} のマス数、透明背景、つながり、上限 {max} 色を確認し、表にない色を全て修正します。"
+    promptPaletteStrict: [
+        "只能从下表选色，严格使用所列 HEX。缺色时用表内最接近的颜色替代，描边和高光也不例外。",
+        "Use only the exact HEX colors listed below. Replace any missing color with the closest listed option, including outlines and highlights.",
+        "只能從下表選色，嚴格使用所列 HEX。缺色時用表內最接近的顏色替代，描邊和高光也不例外。",
+        "下記の HEX 値のみを厳密に使用してください。足りない色は輪郭やハイライトを含め表の中で最も近い色に置き換えます。"
     ],
+    promptPalette: ["{brand} 可用色表（{count} 个色号，色号=HEX）", "{brand} palette ({count} codes, code=HEX)", "{brand} 可用色表（{count} 個色號，色號=HEX）", "{brand} 使用可能色（{count} 件、色番号=HEX）"],
     tool_pan: ["拖动", "Pan", "拖動", "パン"],
     tool_brush: ["画笔", "Brush", "畫筆", "ブラシ"],
     tool_bucket: ["油漆桶", "Bucket", "油漆桶", "バケツ"],

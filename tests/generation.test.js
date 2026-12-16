@@ -80,39 +80,77 @@ test('a color limit must be a whole number in the palette range', () => {
     assert.equal(D.compute({ ...draft(), limit: ids.length }, palette).cells.length, 2);
 });
 
-test('a prompt uses allowed brand codes, output dimensions and limit, independent of drawn cells', () => {
+test('default 58x58 prompt matches concise bead blueprint style and supports customizable parameters', () => {
     const t = i18n.t.bind(i18n);
-    const d = { ...draft(), w: 29, h: 23, brand: 'COCO', allowed: [1, 2, 8], limit: 2 };
-    const text = D.artPrompt(d, t, '  小水獭  ');
-    assert.match(text, /「小水獭」/);
-    assert.match(text, /29 列 × 23 行/);
-    assert.match(text, /最多 2 种实色/);
-    assert.match(text, /COCO.*3 个色号/);
-    assert.match(text, /E02=#FAF4C8 E01=#FFFFD5 E08=#FFDA45/);
-    assert.equal(text.match(/#[0-9A-F]{6}/g).length, 3);
-    assert.equal(D.artPrompt(D.compute(d, palette), t, '小水獭'), text);
-    assert.match(D.artPrompt({ ...d, limit: 9 }, t), /最多 3 种实色/);
-    assert.match(D.artPrompt({ ...d, limit: 1 }, t), /单色剪影/);
-    assert.doesNotMatch(D.artPrompt({ ...d, h: 1 }, t), /透明边距/);
-    assert.throws(() => D.artPrompt({ ...d, limit: 1.1 }, t), /invalidLimit/);
-    assert.throws(() => D.artPrompt({ ...d, w: 0 }, t), /msg_grid_limit/);
-    assert.throws(() => D.artPrompt({ ...d, allowed: [] }, t), /invalidPalette/);
+    const d = { ...draft(), w: 58, h: 58, brand: 'MARD', allowed: ids, limit: 0 };
+    const expected =
+        '按附图绘制成一张可直接转为拼豆图纸的平面像素画。' +
+        '按 58 列 × 58 行逐格绘制，一格一颗豆。' +
+        '每格只能是完全透明或一种完全不透明的纯色。方格等大、无缝、边缘对齐。' +
+        '单个主体完整居中，轮廓清晰。' +
+        '所有实色格必须通过上下左右相连，禁止悬空碎片和只靠对角接触的部分。细小装饰并入主体或省略。' +
+        '四周至少留一格透明边距。' +
+        '尽量少用色，优先用 12 色以内完成，用成片色块表现明暗，优先保留关键特征的对比。' +
+        '禁用抗锯齿、渐变、抖动、纹理、投影和透视。不要画网格线、色号、文字、水印、透明棋盘格、圆珠、孔洞或底板。';
+    assert.equal(D.artPrompt(d, t), expected);
+
+    // Custom subject, dimensions, color limit, and background options
+    const custom = D.artPrompt(d, t, { w: 29, h: 23, subject: '  小水獭  ', colorLimit: 8 });
+    assert.match(custom, /^请将「小水獭」绘制/);
+    assert.match(custom, /29 列 × 23 行/);
+    assert.match(custom, /优先用 8 色以内完成/);
+    assert.equal(D.artPrompt({ ...d, w: 29, h: 23, limit: 8 }, t, '小水獭'), custom);
+
+    const solid = D.artPrompt(d, t, { background: 'solid', margin: true, connected: true });
+    assert.match(solid, /背景统一为一种简洁纯色，不留透明格/);
+    assert.match(solid, /主体四周至少留一格背景边距/);
+    assert.match(solid, /主体实色格必须通过上下左右相连/);
+
+    const scene = D.artPrompt(d, t, { background: 'scene', colorLimit: 0 });
+    assert.match(scene, /包含完整背景并铺满全部方格/);
+    assert.match(scene, /保留主体与背景的清晰层次/);
+    assert.doesNotMatch(scene, /透明边距/);
+    assert.doesNotMatch(scene, /所有实色格必须通过上下左右相连/);
+    assert.match(scene, /尽量少用色，用成片色块表现明暗/);
+
+    assert.doesNotMatch(D.artPrompt(d, t, { connected: false }), /禁止悬空碎片/);
+    assert.doesNotMatch(D.artPrompt(d, t, { margin: false }), /透明边距/);
+    assert.doesNotMatch(D.artPrompt(d, t, { w: 4, h: 4, margin: true }), /透明边距/);
+    assert.match(D.artPrompt(d, t, { colorLimit: 1 }), /单色剪影/);
+
+    assert.throws(() => D.artPrompt(d, t, { colorLimit: 1.1 }), /invalidLimit/);
+    assert.throws(() => D.artPrompt(d, t, { w: 0 }), /msg_grid_limit/);
+    assert.throws(() => D.artPrompt(d, t, { background: 'invalid' }), /invalidBackground/);
+    assert.throws(() => D.artPrompt({ ...d, allowed: [] }, t, { includePalette: true }), /invalidPalette/);
 });
 
-test('prompts disambiguate duplicate codes and keep every selected ID even with the same HEX', () => {
+test('optional palette attachment disambiguates duplicate codes and all languages render cleanly', () => {
     const t = i18n.t.bind(i18n);
+    const d = { ...draft(), w: 29, h: 23, brand: 'COCO', allowed: [1, 2, 8], limit: 2 };
+    const withPalette = D.artPrompt(d, t, { subject: '小水獭', includePalette: true });
+    assert.match(withPalette, /优先用 2 色以内完成/);
+    assert.match(withPalette, /COCO.*3 个色号/);
+    assert.match(withPalette, /E02=#FAF4C8 E01=#FFFFD5 E08=#FFDA45/);
+    assert.equal(withPalette.match(/#[0-9A-F]{6}/g).length, 3);
+    assert.equal(D.artPrompt(D.compute(d, palette), t, { subject: '小水獭', includePalette: true }), withPalette);
+    assert.match(D.artPrompt({ ...d, limit: 9 }, t, { includePalette: true }), /优先用 3 色以内完成/);
+
     const allowed = ['R13', 'R18', 'R24'].map((id) => byCode.get(id));
-    const manman = D.artPrompt({ ...draft(), brand: '漫漫', allowed }, t);
+    const manman = D.artPrompt({ ...draft(), brand: '漫漫', allowed }, t, { includePalette: true });
     assert.match(manman, /M-R13=#55514C S4\(MARD R18\)=#7FCD9D S4\(MARD R24\)=#F3C1C0/);
-    const same = D.artPrompt({ ...draft(), allowed: [byCode.get('Q4'), byCode.get('R11')] }, t);
+    const same = D.artPrompt({ ...draft(), allowed: [byCode.get('Q4'), byCode.get('R11')] }, t, { includePalette: true });
     assert.match(same, /Q4=#FFEBFA R11=#FFEBFA/);
-    assert.match(same, /最多 1 种实色/);
+    assert.match(same, /单色剪影/);
+
     for (const lang of Object.keys(i18n.languages)) {
         const translate = i18n.t.bind({ currentLang: lang });
+        for (const background of ['transparent', 'solid', 'scene']) {
+            const text = D.artPrompt({ ...draft(), w: 58, h: 58 }, translate, { background });
+            assert.doesNotMatch(text, /undefined|\{\w+\}/);
+            assert.equal(text.match(/#[0-9A-F]{6}/g), null);
+        }
         for (const brand of systems) {
-            const text = D.artPrompt({ ...draft(), brand }, translate);
-            assert.ok(text.includes(translate('promptPlaceholder')));
-            assert.ok(text.includes(translate('promptSimple')));
+            const text = D.artPrompt({ ...draft(), w: 58, h: 58, brand }, translate, { includePalette: true });
             assert.doesNotMatch(text, /undefined|\{\w+\}/);
             assert.deepEqual(text.match(/#[0-9A-F]{6}/g), ids.map((i) => palette[i].hex));
         }

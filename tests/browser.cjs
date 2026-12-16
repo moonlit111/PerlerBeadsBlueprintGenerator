@@ -169,62 +169,59 @@ async function testPrompts(browser) {
     await page.goto(url);
     await page.waitForFunction(() => !document.body.inert);
     await click('#copyPromptBtn');
-    const initial = await copied();
-    assert.equal(initial.match(/#[0-9A-F]{6}/g).length, 291);
+    assert.equal(await el('#promptCols').inputValue(), '58');
+    assert.equal(await el('#promptRows').inputValue(), '58');
+    const initial = await el('#promptText').inputValue();
+    assert.match(initial, /^按附图绘制/);
+    assert.match(initial, /58 列 × 58 行/);
+    assert.equal(initial.match(/#[0-9A-F]{6}/g), null);
+    await click('#confirmCopyPromptBtn');
+    assert.equal(await copied(), initial);
     assert.ok(await el('#undoBtn').isDisabled());
+
     await select('#managePaletteBtn', [1, 8]);
     await click('#copyPromptBtn');
-    const restricted = await copied();
+    await el('#promptUsePalette').check();
+    const restricted = await el('#promptText').inputValue();
     assert.match(restricted, /A1=#FAF4C8 A8=#FFDA45/);
     assert.equal(restricted.match(/#/g).length, 2);
-    await click('#undoBtn');
-    await click('#copyPromptBtn');
-    assert.equal(await copied(), initial);
-    await click('#redoBtn');
+    await click('#confirmCopyPromptBtn');
+    assert.equal(await copied(), restricted);
+
     await click('[data-ws=generation]');
     await click('[data-preset="29"]');
     await el('#draftBrand').selectOption('COCO');
     await select('#selectColorsBtnTop', [2, 8, 10]);
     await el('#limit').fill('1');
     await click('#copyDraftPromptBtn');
-    const draft = await copied();
+    const draft = await el('#promptText').inputValue();
     assert.match(draft, /29 列 × 26 行/);
     assert.match(draft, /单色剪影/);
     assert.match(draft, /E01=#FFFFD5 E08=#FFDA45 D07=#F77C31/);
-    await el('#limit').fill('292');
-    await click('#copyDraftPromptBtn');
-    assert.equal(await copied(), draft);
-    assert.match(await el('#toast').textContent(), /291/);
-    await el('#limit').fill('1');
-    await click('[data-ws=editing]');
-    await click('#copyPromptBtn');
-    assert.equal(await copied(), restricted);
-    await click('[data-ws=generation]');
-    await click('#copyDraftPromptBtn + button');
+    await click('[data-prompt-bg="scene"]');
+    assert.match(await el('#promptText').inputValue(), /包含完整背景并铺满全部方格/);
+    assert.ok(await el('#promptConnected').isDisabled());
+    await click('[data-prompt-bg="transparent"]');
     await el('#promptInput').fill('抱着草莓的小水獭');
     const preview = await el('#promptText').inputValue();
-    assert.match(preview, /抱着草莓的小水獭/);
-    assert.doesNotMatch(preview, /在这里填写/);
-    await click('#dialogActions .gold');
+    assert.match(preview, /^请将「抱着草莓的小水獭」绘制/);
+    await click('#confirmCopyPromptBtn');
     assert.equal(await copied(), preview);
     await click('#cancelDraft');
+
     await page.setViewportSize({ width: 320, height: 648 });
     await page.evaluate(() => {
         navigator.clipboard.writeText = async () => { throw new Error('denied'); };
     });
     await el('#mobileToggle').tap();
     await el('#copyPromptBtn').tap();
-    assert.equal(await el('#promptText').inputValue(), restricted);
+    await click('#confirmCopyPromptBtn');
     assert.ok(await el('#promptText').evaluate((area) =>
         area.selectionStart === 0 && area.selectionEnd === area.value.length && area.getBoundingClientRect().right <= innerWidth
     ));
     await click('#closeModal');
-    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
-    await click('#mobileToggle');
-    await click('#copyPromptBtn');
-    assert.equal(await el('#promptText').inputValue(), restricted);
     assert.deepEqual(errors, []);
-    console.log('Offline prompt copy, draft isolation, undo, preview and mobile fallback passed');
+    console.log('Offline prompt modal, customization, palette toggle and mobile fallback passed');
     await page.close();
 }
 

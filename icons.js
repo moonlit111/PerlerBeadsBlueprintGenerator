@@ -44,6 +44,7 @@ const shapes = {
     skin: 'M1 2h11v5H1zM12 4h3v5H7v2M6 11h2v4H6z',
     panelLeft: 'M2 2h12v12H2zM6 2v12M2 6h4v4H2',
     panelRight: 'M2 2h12v12H2zM10 2v12M10 6h4v4h-4',
+    sparkle: 'M8 1L10 6L15 8L10 10L8 15L6 10L1 8L6 6z',
 };
 Object.assign(shapes, {
     dropper: shapes.eyedropper,

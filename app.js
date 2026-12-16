@@ -882,66 +882,296 @@
         }
         update();
     }
-    function promptTools(preview) {
+    const promptPrefs = {
+        w: 58,
+        h: 58,
+        background: 'transparent',
+        colorLimit: 12,
+        connected: true,
+        margin: true,
+        includePalette: false,
+    };
+    function openPromptModal() {
         const source = usingDraft() ? draft : project;
-        const { brand, allowed, w, h } = source;
-        const info = t('promptInfo', { brand, count: allowed.length, w, h });
-        let text;
-        try {
-            text = generation.artPrompt(source, t);
-        } catch (e) {
-            toast(t(e.message, { max: ids.length }));
-            return;
+        const { brand, allowed } = source;
+        const sourceLimit = source.limit ?? source.config?.limit ?? 0;
+        const defaultW = usingDraft() || !pristine ? source.w : 58;
+        const defaultH = usingDraft() || !pristine ? source.h : 58;
+        const defaultLimit = usingDraft() && sourceLimit > 0 ? sourceLimit : 12;
+
+        const state = {
+            w: usingDraft() || !pristine ? source.w : promptPrefs.w,
+            h: usingDraft() || !pristine ? source.h : promptPrefs.h,
+            background: promptPrefs.background,
+            colorLimit: usingDraft() && sourceLimit > 0 ? sourceLimit : promptPrefs.colorLimit,
+            connected: promptPrefs.connected,
+            margin: promptPrefs.margin,
+            includePalette: promptPrefs.includePalette,
+            subject: '',
+        };
+
+        drawer();
+        show('promptTitle');
+
+        // 1. Grid size (columns x rows + presets)
+        const sizeField = node('div', '', 'promptField');
+        sizeField.append(node('span', t('promptSizeLabel'), 'promptFieldTitle'));
+        const sizeRow = node('div', '', 'promptSizeRow');
+        const sizeInputs = node('div', '', 'promptSizeInputs');
+        const colsInput = node('input');
+        colsInput.id = 'promptCols';
+        colsInput.type = 'number';
+        colsInput.min = '1';
+        colsInput.max = '2000';
+        colsInput.setAttribute('aria-label', t('pixel_output_cols'));
+        const rowsInput = node('input');
+        rowsInput.id = 'promptRows';
+        rowsInput.type = 'number';
+        rowsInput.min = '1';
+        rowsInput.max = '2000';
+        rowsInput.setAttribute('aria-label', t('pixel_output_rows'));
+        sizeInputs.append(colsInput, node('span', '×'), rowsInput);
+
+        const sizePresets = node('div', '', 'row presets');
+        const presetSpecs = [
+            { label: '29×29', w: 29, h: 29 },
+            { label: '52×52', w: 52, h: 52 },
+            { label: '58×58', w: 58, h: 58 },
+            { label: '87×87', w: 87, h: 87 },
+        ];
+        if (!presetSpecs.some((s) => s.w === source.w && s.h === source.h)) {
+            presetSpecs.push({
+                label: t('promptCurrentSize', { w: source.w, h: source.h }),
+                w: source.w,
+                h: source.h,
+                current: true,
+            });
         }
-        let output, notice;
-        function openPrompt() {
-            drawer();
-            show('promptTitle');
-            const summary = node('div', '', 'promptPalette');
-            summary.append(node('span', info));
-            for (const id of allowed.slice(0, 10)) {
-                const chip = node('i');
-                chip.style.background = palette[id].hex;
-                chip.title = code(id, brand) + ' ' + palette[id].hex;
-                summary.append(chip);
+        const sizePresetBtns = presetSpecs.map((spec) => {
+            const btn = button(spec.label, () => {
+                colsInput.value = String(spec.w);
+                rowsInput.value = String(spec.h);
+                syncFromControls();
+            }, '');
+            btn.dataset.sizePreset = spec.current ? 'current' : spec.w + 'x' + spec.h;
+            sizePresets.append(btn);
+            return { btn, spec };
+        });
+        sizeRow.append(sizeInputs, sizePresets);
+        sizeField.append(sizeRow);
+
+        // 2. Background mode (transparent / solid / scene)
+        const bgField = node('div', '', 'promptField');
+        bgField.append(node('span', t('promptBgLabel'), 'promptFieldTitle'));
+        const bgSwitch = node('div', '', 'switch');
+        const bgSpecs = [
+            { value: 'transparent', key: 'promptBgOptTransparent' },
+            { value: 'solid', key: 'promptBgOptSolid' },
+            { value: 'scene', key: 'promptBgOptScene' },
+        ];
+        const bgBtns = bgSpecs.map(({ value, key }) => {
+            const btn = button(t(key), () => {
+                state.background = value;
+                syncFromControls();
+            }, '');
+            btn.dataset.promptBg = value;
+            bgSwitch.append(btn);
+            return { btn, value };
+        });
+        bgField.append(bgSwitch);
+
+        // 3. Color limit (number + quick chips)
+        const colorField = node('div', '', 'promptField');
+        colorField.append(node('span', t('promptColorLimitLabel'), 'promptFieldTitle'));
+        const colorRow = node('div', '', 'promptColorRow');
+        const colorInput = node('input');
+        colorInput.id = 'promptColors';
+        colorInput.type = 'number';
+        colorInput.min = '0';
+        colorInput.max = String(ids.length);
+        colorInput.title = '0 = ∞';
+        colorInput.setAttribute('aria-label', t('promptColorLimitLabel'));
+        const colorPresets = node('div', '', 'row presets');
+        const colorPresetSpecs = [
+            { label: '8', value: 8 },
+            { label: '12', value: 12 },
+            { label: '16', value: 16 },
+            { label: '24', value: 24 },
+            { label: t('promptUnlimited'), value: 0 },
+        ];
+        const colorPresetBtns = colorPresetSpecs.map((spec) => {
+            const btn = button(spec.label, () => {
+                colorInput.value = String(spec.value);
+                syncFromControls();
+            }, '');
+            btn.dataset.colorPreset = String(spec.value);
+            colorPresets.append(btn);
+            return { btn, value: spec.value };
+        });
+        colorRow.append(colorInput, colorPresets);
+        colorField.append(colorRow);
+
+        // 4. Structural & palette toggles
+        const checks = node('div', '', 'promptChecks');
+        function makeCheck(id, labelKey, spanAll = false) {
+            const el = node('input');
+            el.type = 'checkbox';
+            el.id = id;
+            const wrap = node('label', t(labelKey), spanAll ? 'spanAll' : '');
+            wrap.append(el);
+            checks.append(wrap);
+            return { el, wrap };
+        }
+        const connectedCheck = makeCheck('promptConnected', 'promptOptConnected');
+        const marginCheck = makeCheck('promptMargin', 'promptOptMargin');
+        const paletteCheck = makeCheck('promptUsePalette', 'promptOptPalette', true);
+
+        const paletteSummary = node('div', '', 'promptPalette');
+        const paletteInfo = t('promptInfo', { brand, count: allowed.length });
+        paletteSummary.append(node('span', paletteInfo));
+        for (const id of allowed.slice(0, 12)) {
+            const chip = node('i');
+            chip.style.background = palette[id].hex;
+            chip.title = code(id, brand) + ' ' + palette[id].hex;
+            paletteSummary.append(chip);
+        }
+        if (allowed.length > 12) paletteSummary.append('…');
+
+        // 5. Optional subject description
+        const subjectLabel = node('label', t('promptInput'));
+        const subjectInput = node('input');
+        subjectInput.type = 'text';
+        subjectInput.id = 'promptInput';
+        subjectInput.placeholder = t('promptExample');
+        subjectLabel.append(subjectInput);
+
+        // 6. Help/status + live preview
+        const notice = node('p', t('promptHelp'));
+        notice.id = 'promptNotice';
+        notice.setAttribute('role', 'status');
+
+        const output = node('textarea');
+        output.id = 'promptText';
+        output.readOnly = true;
+        output.setAttribute('aria-label', t('promptTitle'));
+
+        content.append(sizeField, bgField, colorField, checks, paletteSummary, subjectLabel, notice, output);
+
+        const resetBtn = button(t('promptReset'), () => {
+            state.w = defaultW;
+            state.h = defaultH;
+            state.background = 'transparent';
+            state.colorLimit = defaultLimit;
+            state.connected = true;
+            state.margin = true;
+            state.includePalette = false;
+            state.subject = '';
+            applyStateToControls();
+            syncFromControls();
+        });
+        resetBtn.id = 'resetPromptBtn';
+
+        const copyBtn = button(t('copyPrompt'), copy, 'raised gold', 'copy');
+        copyBtn.id = 'confirmCopyPromptBtn';
+        actions.append(resetBtn, copyBtn);
+
+        function applyStateToControls() {
+            colsInput.value = String(state.w);
+            rowsInput.value = String(state.h);
+            colorInput.value = String(state.colorLimit);
+            connectedCheck.el.checked = state.connected;
+            marginCheck.el.checked = state.margin;
+            paletteCheck.el.checked = state.includePalette;
+            subjectInput.value = state.subject;
+        }
+
+        function syncFromControls() {
+            const w = Number(colsInput.value);
+            const h = Number(rowsInput.value);
+            const limitRaw = colorInput.value.trim();
+            const colorLimit = limitRaw === '' ? NaN : Number(limitRaw);
+
+            state.w = w;
+            state.h = h;
+            state.colorLimit = colorLimit;
+            state.connected = connectedCheck.el.checked;
+            state.margin = marginCheck.el.checked;
+            state.includePalette = paletteCheck.el.checked;
+            state.subject = subjectInput.value;
+
+            for (const { btn, spec } of sizePresetBtns) {
+                active(btn, w === spec.w && h === spec.h);
             }
-            if (allowed.length > 10) summary.append('…');
-            content.append(summary);
-            const subject = input('promptInput', 'text', '');
-            subject.id = 'promptInput';
-            subject.placeholder = t('promptExample');
-            output = node('textarea');
-            output.id = 'promptText';
-            output.readOnly = true;
-            output.setAttribute('aria-label', t('promptTitle'));
-            output.value = text;
-            subject.oninput = () => {
-                output.value = generation.artPrompt(source, t, subject.value);
-            };
-            notice = node('p', t('promptHelp'));
-            notice.setAttribute('role', 'status');
-            content.append(notice, output);
-            actions.append(button(t('copyPrompt'), copy, 'raised gold', 'copy'));
-        }
-        async function copy() {
+            for (const { btn, value } of bgBtns) {
+                active(btn, state.background === value);
+            }
+            for (const { btn, value } of colorPresetBtns) {
+                active(btn, colorLimit === value);
+            }
+
+            const isScene = state.background === 'scene';
+            connectedCheck.el.disabled = isScene;
+            connectedCheck.wrap.classList.toggle('disabled', isScene);
+
+            const marginDisabled = isScene || !Number.isFinite(w) || !Number.isFinite(h) || Math.min(w, h) < 5;
+            marginCheck.el.disabled = marginDisabled;
+            marginCheck.wrap.classList.toggle('disabled', marginDisabled);
+
+            paletteSummary.hidden = !state.includePalette;
+
             try {
-                await navigator.clipboard.writeText(output ? output.value : text);
-                if (output?.isConnected && modal.open) modal.close();
-                toast(t('msg_copied') + ' · ' + info);
+                const text = generation.artPrompt(source, t, state);
+                output.value = text;
+                notice.textContent = t('promptHelp');
+                notice.classList.remove('warning');
+                copyBtn.disabled = false;
+
+                promptPrefs.background = state.background;
+                promptPrefs.colorLimit = state.colorLimit;
+                promptPrefs.connected = state.connected;
+                promptPrefs.margin = state.margin;
+                promptPrefs.includePalette = state.includePalette;
+                if (!usingDraft() && pristine) {
+                    promptPrefs.w = state.w;
+                    promptPrefs.h = state.h;
+                }
+            } catch (e) {
+                notice.textContent = t(e.message, { max: ids.length });
+                notice.classList.add('warning');
+                copyBtn.disabled = true;
+            }
+        }
+
+        colsInput.oninput = syncFromControls;
+        rowsInput.oninput = syncFromControls;
+        colorInput.oninput = syncFromControls;
+        connectedCheck.el.onchange = syncFromControls;
+        marginCheck.el.onchange = syncFromControls;
+        paletteCheck.el.onchange = syncFromControls;
+        subjectInput.oninput = syncFromControls;
+
+        async function copy() {
+            if (copyBtn.disabled) return;
+            const summary = t('promptCopiedInfo', { w: state.w, h: state.h }) +
+                (state.includePalette ? ' · ' + paletteInfo : '');
+            try {
+                await navigator.clipboard.writeText(output.value);
+                if (output.isConnected && modal.open) modal.close();
+                toast(t('msg_copied') + ' · ' + summary);
             } catch {
-                if (!output && !modal.open) openPrompt();
-                if (!output?.isConnected || !modal.open) return;
+                if (!output.isConnected || !modal.open) return;
                 notice.textContent = t('promptManual');
+                notice.classList.remove('warning');
                 output.focus();
                 output.select();
             }
         }
-        if (preview) openPrompt();
-        else copy();
+
+        applyStateToControls();
+        syncFromControls();
     }
     for (const group of all('.promptTools')) {
-        group.querySelector('[data-icon=copy]').onclick = () => promptTools(false);
-        group.querySelector('[data-icon=eye]').onclick = () => promptTools(true);
+        group.querySelector('button').onclick = openPromptModal;
     }
     let picked;
     function identifyAt(i) {
