@@ -33,6 +33,21 @@ PS_NAME = "Fusion-Pixel-12px-Proportional-zh_hans-Regular"
 FAMILY_NAME = "Fusion Pixel 12px Proportional zh_hans"
 FULL_NAME = "Fusion Pixel 12px Proportional zh_hans Regular"
 
+# 鹕 is missing from the source font. Match the bird radical and baseline of 鹈.
+HU_BITMAP = (
+    ".#.###..#...",
+    ".#.#.#.####.",
+    "####.#.#..#.",
+    ".#.###.##.#.",
+    ".#.#.#.#.##.",
+    ".#.#.#.#....",
+    "######.#####",
+    "#.##.#.....#",
+    "#.##.#.###.#",
+    "#.##.#.....#",
+    "####.#...##.",
+)
+
 
 def build():
     src = TTFont(FONT_PATH)
@@ -43,7 +58,7 @@ def build():
     for rel in UI_SOURCES:
         chars.update((ROOT / rel).read_text(encoding="utf-8"))
 
-    cmap = src.getBestCmap()
+    cmap = src.getBestCmap().copy()
     keep_cps = sorted(ord(c) for c in chars if ord(c) in cmap)
     keep_glyphs = [".notdef"] + sorted({cmap[cp] for cp in keep_cps if cmap[cp] != ".notdef"})
 
@@ -56,6 +71,26 @@ def build():
         gs[name].draw(ReverseContourPen(pen))
         glyf[name] = pen.glyph()
         metrics[name] = src["hmtx"].metrics[name]
+
+    if "鹕" in chars and ord("鹕") not in cmap:
+        name = "uni9E55"
+        unit = src["head"].unitsPerEm // 12
+        pen = TTGlyphPen(None)
+        for row, pixels in enumerate(HU_BITMAP):
+            y = (9 - row) * unit
+            for col, pixel in enumerate(pixels):
+                if pixel == "#":
+                    x = col * unit
+                    pen.moveTo((x, y))
+                    pen.lineTo((x, y + unit))
+                    pen.lineTo((x + unit, y + unit))
+                    pen.lineTo((x + unit, y))
+                    pen.closePath()
+        glyf[name] = pen.glyph()
+        metrics[name] = metrics[cmap[ord("鹈")]]
+        cmap[ord("鹕")] = name
+        keep_cps.append(ord("鹕"))
+        keep_glyphs.append(name)
 
     fb = FontBuilder(src["head"].unitsPerEm, isTTF=True)
     fb.setupGlyphOrder(keep_glyphs)
