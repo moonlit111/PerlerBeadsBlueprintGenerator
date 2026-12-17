@@ -47,6 +47,19 @@ async function testAppearance(browser) {
     const open = await layout();
     assert.ok(open.width >= 940 && open.height >= 700 && open.left <= 210 && open.right <= 235);
     const reference = await exportHash();
+    const sheetLabels = await page.evaluate(() => {
+        const p = BeadProject.create('作品名.png', 16, 12, BeadColors.ids);
+        const opts = { grid: true, coords: true };
+        const layout = BeadSheet.layout(p, opts, 0);
+        const ctx = BeadFiles.canvas(layout.w, layout.h).getContext('2d');
+        const labels = [];
+        ctx.fillText = value => labels.push(value);
+        BeadSheet.paint(ctx, p, [], layout, opts);
+        return labels;
+    });
+    assert.ok(sheetLabels.includes('拼豆图纸工坊'));
+    assert.ok(!sheetLabels.some(label => label.includes('作品名')));
+    assert.ok(sheetLabels.includes('https://moonlit111.github.io/PerlerBeadsBlueprintGenerator/'));
     const sheets = await page.evaluate(() => {
         // Check all three stationery scales, with and without coordinates or a legend.
         return [[16, 12, false, true], [52, 29, true, false], [76, 12, true, true]].map(([w, h, coords, stats]) => {

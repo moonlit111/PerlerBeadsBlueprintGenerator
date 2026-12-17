@@ -111,8 +111,6 @@ const BeadSheet = (() => {
             box(x + 16, y - 16, 24, 8, '#fffdf4');
             box(x + 8, y + 8, 68, 4, '#a6d7ee');
         }
-        cloud(152, 44);
-        cloud(360, 38);
         cloud(w - 292, 46);
         cloud(w - 112, 38);
         if (w > 1020) cloud(w - 480, 54);
@@ -120,35 +118,28 @@ const BeadSheet = (() => {
         for (let i = 0; i < (w - 32) / 8; i++) {
             const x = w - 16 - 8 * (i + 1);
             if (x < 16) break;
-            const top = 82 - 4 * hills[i % hills.length];
+            const top = 82 - 4 * Math.min(x > 460 ? 5 : 1, hills[i % hills.length]);
             box(x, top, 8, 90 - top, '#70b992');
             box(x, top + 4, 8, 86 - top, '#a7d877');
         }
         symbol('cat', w - 184, 22, 64);
         box(16, 82, w - 32, 8, '#7ab94d');
         box(16, 82, w - 32, 4, '#bee36a');
-        for (const x of [120, 144, 276, 428, w - 340, w - 218, w - 86, w - 58]) {
+        for (const x of [w - 340, w - 218, w - 86, w - 58]) {
             box(x, 74, 4, 12, '#458043');
             box(x - 4, 66, 12, 12, '#fffbed');
             box(x, 70, 4, 4, '#f39535');
         }
         symbol('stardew', 36, 22, 56);
+        const title = i18n.t('app_title');
+        text(title, 106, 52, 36, 344, '#fffdf4');
+        text(title, 104, 50, 36, 344);
         box(16, 90, w - 32, 4, rim);
         box(16, 94, w - 32, 42, '#ffce80');
         box(16, 94, w - 32, 4, '#ffe5a9');
         box(16, 132, w - 32, 4, rim);
-        symbol('image', 34, 102, 24);
-        // Keep long imported filenames clear of the size and palette.
-        ctx.font = '24px Pixel, PixelFull, monospace';
-        let title = p.name;
-        if (ctx.measureText(title).width > w - 400) {
-            const chars = [...title];
-            while (chars.length && ctx.measureText(chars.join('') + '…').width > w - 400) chars.pop();
-            title = chars.join('') + '…';
-        }
-        text(title, 70, 116, 24, w - 400);
-        symbol('grid', w - 306, 102, 24);
-        text(p.w + ' × ' + p.h, w - 272, 116, 24, 132);
+        symbol('grid', 34, 102, 24);
+        text(p.w + ' × ' + p.h, 70, 116, 24, 160);
         symbol('palette', w - 136, 102, 24);
         text(p.brand, w - 102, 116, 24, 74);
         box(16, 136, w - 32, legend - 136, '#ffffff');
