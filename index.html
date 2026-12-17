@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache" />
     <title>拼豆图纸工坊</title>
     <link rel="stylesheet" href="pixel-font.css?v=9eac17c4" />
-    <link rel="stylesheet" href="style.css?v=1855d878" />
-    <link rel="stylesheet" href="themes.css?v=ab71fa32" />
+    <link rel="stylesheet" href="style.css?v=4e426e2c" />
+    <link rel="stylesheet" href="themes.css?v=7cede170" />
   </head>
   <body data-skin="sv-spring">
     <div class="sky" aria-hidden="true"></div>
@@ -268,6 +268,15 @@
               <input title="0 = ∞" id="limit" type="number" min="0" value="0" />
             </label>
             <label>
+              <span data-i18n="simplify"></span>
+              <select id="simplifyLevel">
+                <option value="0" data-i18n="simpleOff"></option>
+                <option value="2" data-i18n="simpleLight"></option>
+                <option value="3" data-i18n="simpleNormal"></option>
+                <option value="5" data-i18n="simpleStrong"></option>
+              </select>
+            </label>
+            <label>
               <span data-i18n="outer"></span>
               <input id="clean" type="checkbox" />
             </label>
@@ -338,6 +347,7 @@
               <strong id="boardCount"></strong>
             </div>
           </div>
+          <button class="editOnly" id="simplifyBtn" data-i18n="simplify"></button>
           <div class="row materialsTools">
             <button class="editOnly" id="inspectEdit" data-i18n="inspect"></button>
             <button id="supplies" data-i18n="stockTitle"></button>
@@ -373,23 +383,25 @@
     </dialog>
     <div id="toast" role="status" hidden></div>
     <div id="print"></div>
-    <script src="colors.js?v=dd875981"></script>
-    <script src="i18n.js?v=c50384fd"></script>
-    <script src="grid.js?v=e2e8fbc2"></script>
-    <script src="matching.js?v=bae3c963"></script>
-    <script src="inspection.js?v=607962f7"></script>
-    <script src="project.js?v=911550cc"></script>
-    <script src="generation.js?v=0c7f9749"></script>
-    <script src="art.js?v=b9391626"></script>
-    <script src="icons.js?v=49cb3be8"></script>
-    <script src="files.js?v=92917f6c"></script>
-    <script src="render.js?v=a4ce5632"></script>
-    <script src="scenery-assets.js?v=9922fff3"></script>
-    <script src="scenery.js?v=ee1374d2"></script>
-    <script src="input.js?v=a7d712b1"></script>
-    <script src="ui.js?v=72db7435"></script>
-    <script src="supplies.js?v=dfe0ecd7"></script>
-    <script src="review.js?v=b6c39d8f"></script>
-    <script src="app.js?v=5a534b6e"></script>
+    <script src="colors.js?v=c7bf9d3a"></script>
+    <script src="i18n.js?v=5f26af39"></script>
+    <script src="grid.js?v=0e1bfd5b"></script>
+    <script src="matching.js?v=6fed622e"></script>
+    <script src="simplify.js?v=81b7ee77"></script>
+    <script src="inspection.js?v=e8fec99a"></script>
+    <script src="project.js?v=4f307755"></script>
+    <script src="generation.js?v=6a67f069"></script>
+    <script src="art.js?v=ebb36c35"></script>
+    <script src="icons.js?v=0749f92d"></script>
+    <script src="files.js?v=39c595fc"></script>
+    <script src="render.js?v=d4d662aa"></script>
+    <script src="scenery-assets.js?v=68201f84"></script>
+    <script src="scenery.js?v=08c7f75f"></script>
+    <script src="input.js?v=8be29911"></script>
+    <script src="ui.js?v=c59d6912"></script>
+    <script src="supplies.js?v=e965d054"></script>
+    <script src="simplify-ui.js?v=2d4f233a"></script>
+    <script src="review.js?v=89072a3a"></script>
+    <script src="app.js?v=5c6b06d7"></script>
   </body>
 </html>

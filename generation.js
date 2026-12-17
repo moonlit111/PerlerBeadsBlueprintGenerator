@@ -5,6 +5,7 @@ const BeadGeneration = (() => {
     const project = typeof module === 'undefined' ? BeadProject : require('./project.js');
     const colors = typeof module === 'undefined' ? BeadColors : require('./colors.js');
     const matching = typeof module === 'undefined' ? BeadMatching : require('./matching.js');
+    const simplify = typeof module === 'undefined' ? BeadSimplify : require('./simplify.js');
     const inspection = typeof module === 'undefined' ? BeadInspection : require('./inspection.js');
 
     // Use the same alpha cutoff as sampling. Only trim complete outer strips.
@@ -47,6 +48,7 @@ const BeadGeneration = (() => {
         d.result = photo ? { confidence: 0, candidates: [initial] } : grid.detect(d.data, kind === 'chart');
         d.kind = kind;
         d.method = config?.method ?? (photo ? 'average' : 'dominant');
+        d.simplify = config?.simplify ?? 0;
         d.clean = config?.clean ?? false;
         d.limit = config?.limit ?? d.limit ?? 0;
         d.strategy = config?.strategy ?? d.strategy ?? 'rgb';
@@ -60,7 +62,8 @@ const BeadGeneration = (() => {
     function sync(d, current) {
         if (!d.fresh) {
             d.name = current.name;
-            if (d.base?.cells !== current.cells || d.base?.locked !== current.locked) d.preview = null;
+            if (d.base?.cells !== current.cells || d.base?.locked !== current.locked ||
+                (d.simplify && (d.base?.done !== current.done || d.base?.doneColors !== current.doneColors))) d.preview = null;
             d.base = current;
         }
         if (!d.brandChanged) d.brand = current.brand;
@@ -193,13 +196,24 @@ const BeadGeneration = (() => {
             result.locked.set(base.locked);
             for (let i = 0; i < cells.length; i++) if (base.locked[i]) cells[i] = base.cells[i];
         }
+        config.simplify = d.simplify || 0;
+        d.simplified = null;
+        if (config.simplify) {
+            const previous = d.base;
+            const progress = previous?.w === w && previous.h === h && previous.source === source
+                ? { done: previous.done, doneColors: previous.doneColors, size: previous.size } : {};
+            const rows = simplify.plan({ ...result, ...progress, config }, palette, config.simplify);
+            const selected = rows.filter(row => row.selected);
+            d.simplified = { removed: selected.length, count: selected.reduce((n, r) => n + r.indices.length, 0) };
+            simplify.apply(cells, selected);
+        }
         return { ...result, config, source };
     }
 
     function remember(d) {
         const { source, kind, w, h, grid, method, limit, clean, manual, history } = d;
         history.push({ source, kind, w, h, grid, method, limit, clean, manual,
-            strategy: d.strategy, pins: d.pins, correct: d.correct });
+            simplify: d.simplify, strategy: d.strategy, pins: d.pins, correct: d.correct });
         while (history.length > 8 ||
             history.reduce((sum, { source }) => sum + source.width * source.height, 0) > project.maxSourcePixels)
             history.shift();

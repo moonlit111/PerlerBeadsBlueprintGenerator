@@ -232,6 +232,9 @@
             if (mode === 'build') showBoard(p, list);
             $('beadCount').textContent = list.reduce((n, [, count]) => n + count, 0).toLocaleString();
             $('colorCountInfo').textContent = list.length;
+            const rare = list.filter(([, count]) => count <= 3).length;
+            $('simplifyBtn').textContent = t('simplify') + (rare ? ' · ' + t('rareCount', { rare }) : '');
+            $('simplifyBtn').disabled = list.length < 2;
             $('boardCount').textContent = parts().length;
             displayPalette(list);
         }
@@ -381,6 +384,7 @@
         $('keepLocks').checked = d.keepLocks !== false;
         $('pinColors').textContent = t('pins') + (d.pins.length ? ` · ${d.pins.length}` : '');
         $('limit').value = d.limit;
+        $('simplifyLevel').value = d.simplify || 0;
         $('draftBrand').value = d.brand;
         $('undoImageBtn').disabled = !d.history.length;
         $('detectPixelGridBtn').hidden = d.kind === 'photo';
@@ -420,6 +424,7 @@
         $('locksWarning').hidden = !!locks || !d.base?.locked.some(Boolean);
         $('draftInfo').textContent = d.preview
             ? d.w + ' × ' + d.h + '  ·  ' + t('info_color_count') + ' ' + d.colorCount +
+                (d.simplified ? ' · ' + t('simpleResult', d.simplified) : '') +
                 (d.sample.shifted ? ` · ${t('drift')} ${d.sample.shifted}` : '')
             : d.error ? t(d.error, { max: ids.length }) : '…';
     }
@@ -664,13 +669,14 @@
         if (draft.preview) draft.preview = { ...draft.preview, brand: draft.brand };
         requestDraw();
     }, 'change');
-    for (const id of ['colorMethod', 'limit', 'clean'])
+    for (const id of ['colorMethod', 'limit', 'clean', 'simplifyLevel'])
         on(
             id,
             () => {
                 Object.assign(draft, {
                     method: $('colorMethod').value,
                     limit: +$('limit').value,
+                    simplify: +$('simplifyLevel').value,
                     clean: $('clean').checked,
                 });
                 queuePreview();
@@ -1253,6 +1259,7 @@
             }
         }
     }
+    on('simplifyBtn', () => openSimplify(project, edited));
     function statsDialog() {
         const p = visible();
         show('materials');
@@ -1260,13 +1267,26 @@
         content.append(
             node('strong', t('total') + ' ' + list.reduce((sum, [, n]) => sum + n, 0) + ' · ' + p.brand)
         );
-        for (const [id, count] of list) {
-            const row = node('div', '', 'row material'),
-                chip = node('span', '', 'dot');
-            chip.style.background = palette[id].hex;
-            row.append(chip, code(id, p.brand) + ' ' + palette[id].hex, node('strong', '× ' + count));
-            content.append(row);
-        }
+        const order = node('select');
+        for (const key of ['mostFirst', 'leastFirst', 'rareOnly']) order.add(new Option(t(key), key));
+        const items = node('div', '', 'stack');
+        content.append(order, items);
+        order.onchange = () => {
+            const sorted = order.value === 'mostFirst' ? list : list.slice().reverse();
+            items.replaceChildren();
+            for (const [id, count] of sorted) {
+                if (order.value === 'rareOnly' && count > 3) continue;
+                const row = node('div', '', 'row material'),
+                    chip = node('span', '', 'dot');
+                chip.style.background = palette[id].hex;
+                row.append(chip, code(id, p.brand) + ' ' + palette[id].hex, node('strong', '× ' + count));
+                items.append(row);
+            }
+            if (!items.childElementCount) items.append(node('p', t('noRare')));
+        };
+        order.onchange();
+        if (mode === 'editing' && list.length > 1)
+            actions.append(button(t('simplify'), () => openSimplify(project, edited)));
         actions.append(button('CSV', () => BeadFiles.csv(p), 'raised gold', 'download'));
     }
     let listedPieces, listedDone;

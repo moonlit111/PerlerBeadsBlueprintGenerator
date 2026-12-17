@@ -1804,3 +1804,53 @@ body.focus #viewTools [aria-controls] {
         padding-inline: 4px;
     }
 }
+
+#simplifyBtn {
+    margin: 0 10px 8px;
+    width: calc(100% - 20px);
+    font-size: 14px;
+}
+#simplifyLevel { max-width: 62%; }
+#modal:has(.simpleRows) { width: min(96%, 540px); }
+.simplePreview {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    gap: 6px;
+    text-align: center;
+    background: var(--paper);
+    padding: 8px;
+    border: 2px solid var(--line);
+}
+.simplePreview canvas {
+    width: 100%;
+    height: min(22dvh, 200px);
+    object-fit: contain;
+    image-rendering: pixelated;
+    background: var(--soft);
+}
+@media (max-height: 560px) {
+    .simplePreview { position: static; }
+}
+.simpleLine {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto minmax(74px, 1fr);
+    gap: 4px 8px;
+    align-items: center;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--edge);
+}
+.simpleLine small {
+    grid-column: 3 / -1;
+    color: var(--text);
+    text-align: right;
+}
+.simpleLine button { justify-content: flex-start; }
+.simpleLine button, .simpleLine select { font-size: 14px; padding-inline: 5px; }
+@media (max-width: 520px) {
+    #modal:has(.simpleRows) #content { padding: 10px; }
+    .simpleLine { column-gap: 4px; }
+    .simpleLine .dot { width: 16px; height: 16px; }
+    .simplePreview button { font-size: 13px; padding-inline: 3px; }
+}

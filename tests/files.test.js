@@ -106,6 +106,7 @@ test('partial board progress round-trips and older v1 files without new fields r
     };
     const withSource = { ...packed, source: 'data:image/png;base64,AA' };
     for (const badConfig of [
+        { ...baseCfg, simplify: -1 },
         { ...baseCfg, strategy: 'lab' },
         { ...baseCfg, correct: 'yes' },
         { ...baseCfg, pins: ['A1', 'A2', 'A3'] }, // exceeds limit

@@ -178,6 +178,16 @@ const BeadMatching = (() => {
         return { mean: count ? sum / count : 0, max };
     }
 
-    return { match, compare };
+    function distanceFor(palette) {
+        const labs = palette.map(entry => entry && paletteLab(entry));
+        const cache = new Map();
+        return (a, b) => {
+            const key = Math.min(a, b) * palette.length + Math.max(a, b);
+            if (!cache.has(key)) cache.set(key, deltaE(labs[a], labs[b]));
+            return cache.get(key);
+        };
+    }
+
+    return { match, compare, distanceFor };
 })();
 if (typeof module !== 'undefined') module.exports = BeadMatching;

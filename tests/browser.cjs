@@ -741,9 +741,54 @@ async function testNewWorkflows(browser) {
     await page.close();
 }
 
+async function testSimplify(browser) {
+    const page = await browser.newPage({ viewport: { width: 1360, height: 820 } });
+    page.setDefaultTimeout(5000);
+    const el = selector => page.locator(selector);
+    await page.goto(url);
+    const data = await page.evaluate(() => {
+        const p = BeadProject.create('Small shades', 12, 12, BeadColors.ids);
+        const id = name => BeadColors.byCode.get(name);
+        for (let i = 0; i < p.cells.length; i++) {
+            const x = i % p.w, y = Math.floor(i / p.w);
+            if ((x - 5.5) ** 2 + (y - 5.5) ** 2 < 30) p.cells[i] = id(y < 7 ? 'H2' : 'F2');
+        }
+        p.cells[50] = id('T1');
+        p.cells[52] = id('H7');
+        p.cells[55] = id('H7');
+        p.cells[102] = id('F4');
+        return BeadFiles.pack(p);
+    });
+    await page.setInputFiles('#projectInput', {
+        name: 'rare.beads.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
+    });
+    await page.waitForFunction(() => document.getElementById('colorCountInfo').textContent === '5');
+    await el('#statsBtn').click();
+    await el('#content select').selectOption('rareOnly');
+    assert.equal(await el('.material').count(), 3);
+    await el('#dialogActions button').first().click();
+    assert.ok(await el('.simplePreview').isVisible());
+    assert.equal(await el('.simpleLine input:checked').count(), 2);
+    await el('.simpleLine input:checked').first().uncheck();
+    await el('.simplePreview button').last().click();
+    await el('#closeModal').click();
+    assert.equal(await el('#colorCountInfo').innerText(), '5');
+    await el('#simplifyBtn').click();
+    await page.setViewportSize({ width: 375, height: 720 });
+    assert.ok(await el('.simplePreview').isVisible());
+    assert.ok(await el('#content').evaluate(e => e.scrollWidth <= e.clientWidth));
+    await el('#dialogActions .gold').click();
+    assert.equal(await el('#colorCountInfo').innerText(), '3');
+    await page.setViewportSize({ width: 1360, height: 820 });
+    await el('#undoBtn').click();
+    assert.equal(await el('#colorCountInfo').innerText(), '5');
+    await page.close();
+}
+
 (async () => {
     const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
     try {
+        await testSimplify(browser);
         await testAppearance(browser);
         await testPrompts(browser);
         await run(browser);

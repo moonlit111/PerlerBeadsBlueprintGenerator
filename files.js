@@ -115,7 +115,8 @@ const BeadFiles = (() => {
                 ['pixel', 'photo', 'chart'].includes(kind) && ['average', 'center', 'dominant'].includes(method)
             );
             check(Number.isInteger(limit) && limit >= 0 && limit <= ids.length && typeof clean === 'boolean');
-            const { strategy = 'rgb', pins = [], correct = false } = config;
+            const { strategy = 'rgb', pins = [], correct = false, simplify = 0 } = config;
+            check([0, 2, 3, 5].includes(simplify));
             check(['rgb', 'perceptual'].includes(strategy) && typeof correct === 'boolean' &&
                 Array.isArray(pins) && pins.length <= (limit || ids.length) &&
                 pins.every((id) => byCode.has(id)) && new Set(pins).size === pins.length);
@@ -126,7 +127,7 @@ const BeadFiles = (() => {
             check(Math.abs(ox) <= image.width && Math.abs(oy) <= image.height);
             pngs.set(image, source);
             settings = { kind, method, limit, clean, grid: { cols, rows, dx, dy, ox, oy },
-                strategy, correct, pins: pins.map((id) => byCode.get(id)) };
+                strategy, correct, simplify, pins: pins.map((id) => byCode.get(id)) };
         } else check(config === null);
         return {
             name,
