@@ -3,7 +3,7 @@ const PatternView = (() => {
     const { palette, code, ink } = BeadColors;
     const { canvas, validImage, download } = BeadFiles;
     const { part } = BeadGrid;
-    let dotShadow, boardDots, dotLine;
+    let dotShadow;
     function stipple(ctx, color, step, size) {
         const tile = document.createElement('canvas');
         tile.width = tile.height = step * 2;
@@ -16,10 +16,83 @@ const PatternView = (() => {
     function shadowPattern(ctx) {
         return dotShadow || (dotShadow = stipple(ctx, '#180e2694', 2, 1));
     }
-    function boardPattern(ctx, line) {
-        if (boardDots && dotLine === line) return boardDots;
-        dotLine = line;
-        return (boardDots = stipple(ctx, line, 3, 1));
+    const papers = { Light: '#e8e8e4', Blue: '#aab9c9', Gray: '#92969e', Dark: '#343841' };
+    function brightness(r, g, b) {
+        return (299 * r + 587 * g + 114 * b) / 1000;
+    }
+    function paperTone(css) {
+        const values = css.trim().startsWith('#')
+            ? css.match(/[a-f\d]{2}/gi).map(v => parseInt(v, 16))
+            : css.match(/[\d.]+/g).map(Number);
+        return brightness(...values);
+    }
+    const tones = palette.map(c => c && brightness(c.rgb.r, c.rgb.g, c.rgb.b));
+    const automatic = new WeakMap();
+    function autoPaper({ cells, w }) {
+        if (automatic.has(cells)) return automatic.get(cells);
+        // Count exposed beads once, independent of the current viewport.
+        const counts = new Uint32Array(palette.length);
+        for (let k = 0; k < cells.length; k++) {
+            if (!cells[k]) continue;
+            if (!cells[k - w] || !cells[k + w] || k % w === 0 || k % w === w - 1 || !cells[k - 1] || !cells[k + 1])
+                counts[cells[k]]++;
+        }
+        let best = papers.Gray, score = 0;
+        for (const paper of Object.values(papers)) {
+            const tone = paperTone(paper);
+            // Cap the reward for already clear edges so mixed outlines favor midtones.
+            const value = counts.reduce((sum, n, id) => sum + n * Math.min(105, Math.abs(tones[id] - tone)), 0);
+            if (value > score) {
+                best = paper;
+                score = value;
+            }
+        }
+        automatic.set(cells, best);
+        return best;
+    }
+    function guides(ctx, p, s, snap, bounds, options) {
+        const { cells, w, h } = p;
+        const { startX, startY, endX, endY } = bounds;
+        const { grid, build, focus, highlight, beads, paper, dpr } = options;
+        const base = paperTone(paper);
+        const unit = Math.round(dpr) / dpr;
+        const weight = Math.max(unit, snap(Math.min(1.5, s * 0.13)));
+        const strength = Math.min(1, s / 9) * (build ? 1.25 : 1);
+        const dot = snap(Math.min(3, s * 0.15));
+        for (let j = startY; j < endY; j++) {
+            const y = snap(j * s), ch = snap((j + 1) * s) - y;
+            for (let i = startX; i < endX; i++) {
+                const k = j * w + i, id = cells[k];
+                const x = snap(i * s), cw = snap((i + 1) * s) - x;
+                const muted = (focus && j + 1 !== focus) || (highlight && highlight !== id);
+                const tone = !id || muted || beads ? base : tones[id];
+                ctx.fillStyle = tone < 143 ? '#fff' : '#000';
+                if (grid) {
+                    const alpha = strength * (id ? 1 : 0.72);
+                    if (i) {
+                        ctx.globalAlpha = alpha * (i % 5 ? 0.16 : 0.36);
+                        ctx.fillRect(x, y, unit, ch);
+                    }
+                    if (j) {
+                        ctx.globalAlpha = alpha * (j % 5 ? 0.16 : 0.36);
+                        ctx.fillRect(x, y, cw, unit);
+                    }
+                    if (!id && s >= 8) {
+                        ctx.globalAlpha = build ? 0.34 : 0.22;
+                        ctx.fillRect(x + snap((cw - dot) / 2), y + snap((ch - dot) / 2), dot, dot);
+                    }
+                }
+                if (!id || muted || (beads && s >= 5)) continue;
+                const contrast = Math.abs(tone - base);
+                if (contrast >= 90 && !build) continue;
+                ctx.globalAlpha = strength * Math.max(build ? 0.24 : 0, 0.76 - contrast / 115);
+                if (i && !cells[k - 1]) ctx.fillRect(x, y, weight, ch);
+                if (i + 1 < w && !cells[k + 1]) ctx.fillRect(x + cw - weight, y, weight, ch);
+                if (j && !cells[k - w]) ctx.fillRect(x, y, cw, weight);
+                if (j + 1 < h && !cells[k + w]) ctx.fillRect(x, y + ch - weight, cw, weight);
+            }
+        }
+        ctx.globalAlpha = 1;
     }
     function draw(ctx, p, x, y, s, options) {
         const {
@@ -45,17 +118,12 @@ const PatternView = (() => {
         ctx.translate(x, y);
         ctx.fillStyle = options.paper || 'white';
         ctx.fillRect(0, 0, width, height);
-        if (!print) {
-            ctx.globalAlpha = 0.16;
-            ctx.fillStyle = boardPattern(ctx, line);
-            ctx.fillRect(0, 0, width, height);
-            ctx.globalAlpha = 1;
-        }
         const startX = Math.max(0, Math.floor(-x / s)),
             startY = Math.max(0, Math.floor(-y / s));
         const endX = Math.min(w, Math.ceil(((options.viewportWidth ?? ctx.canvas.width) - x) / s)),
             endY = Math.min(h, Math.ceil(((options.viewportHeight ?? ctx.canvas.height) - y) / s));
         const labels = codes && (print || s >= 14);
+        const beadBase = beads && !print && !options.preview ? paperTone(options.paper || '#ffffff') : null;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = 'bold ' + Math.min(22, Math.max(4, s * 0.44)) + 'px monospace';
@@ -80,7 +148,8 @@ const PatternView = (() => {
                     ctx.arc(cx, cy, radius * 0.47, 0, Math.PI * 2);
                     if (!labels) ctx.arc(cx, cy, radius * 0.19, 0, Math.PI * 2, true);
                     ctx.fill();
-                    ctx.strokeStyle = '#26193544';
+                    ctx.strokeStyle = beadBase !== null && Math.abs(tones[id] - beadBase) < 70
+                        ? (tones[id] < 143 ? '#ffffffaa' : '#00000099') : '#26193544';
                     ctx.lineWidth = Math.min(1, s * 0.04);
                     ctx.stroke();
                 } else ctx.fillRect(x0, y0, cw, ch);
@@ -92,14 +161,16 @@ const PatternView = (() => {
             }
         }
         ctx.globalAlpha = 1;
-        if (grid && (print || s >= 4)) {
+        if (!print && !options.preview && s >= 4) {
+            guides(ctx, p, s, snap, { startX, startY, endX, endY }, { ...options, dpr, paper: options.paper || '#ffffff' });
+        } else if (grid && (print || s >= 4)) {
             const px = 1 / dpr;
             const unit = Math.max(1, Math.round(dpr)) * px;
             ctx.fillStyle = line;
             for (let axis = 0; axis < 2; axis++) {
                 for (let i = 1; i < (axis ? h : w); i++) {
                     const heavy = interval && i % interval === 0;
-                    ctx.globalAlpha = print ? (heavy ? 0.7 : 0.29) : heavy ? 0.28 : 0.14;
+                    ctx.globalAlpha = print ? (heavy ? 0.7 : 0.29) : heavy ? 0.16 : 0.08;
                     const weight = heavy && print ? 2 : unit;
                     const half = Math.floor(Math.round(weight * dpr) / 2) * px;
                     const at = snap(i * s) - half;
@@ -139,7 +210,7 @@ const PatternView = (() => {
     }
 
     // The viewport is in CSS pixels. Only the backing buffer uses device pixels.
-    function screenView(ctx, p, view, { src, grid, box, build, focus, highlight, hover }) {
+    function screenView(ctx, p, view, { src, grid, box, build, focus, highlight, hover, display = {}, paperSource = p }) {
         const screen = ctx.canvas;
         const raw = !!src && view.original;
         if (!raw && !p.cells) return null;
@@ -216,8 +287,11 @@ const PatternView = (() => {
                 ctx.strokeRect(x + b.x * s, y + b.y * s, b.w * s, b.h * s);
             }
         } else {
+            const choice = display.preview ? 'Theme' : display.choice;
             draw(ctx, p, x, y, s, {
-                paper,
+                paper: choice === 'Auto' ? autoPaper(paperSource) : choice === 'Custom' ? display.color : papers[choice] || paper,
+                preview: display.preview,
+                build,
                 line,
                 dpr,
                 viewportWidth: width,

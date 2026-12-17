@@ -47,6 +47,46 @@ async function testAppearance(browser) {
     const open = await layout();
     assert.ok(open.width >= 940 && open.height >= 700 && open.left <= 210 && open.right <= 235);
     const reference = await exportHash();
+    await click('#boardSettings');
+    const mode = el('#content select').first(), paper = el('#content select').last();
+    assert.equal(await mode.inputValue(), 'Clear');
+    assert.equal(await paper.inputValue(), 'Theme');
+    await mode.selectOption('Preview');
+    assert.ok(await paper.isDisabled());
+    await mode.selectOption('Clear');
+    await paper.selectOption('Custom');
+    await el('#content input[type=color]').fill('#162238');
+    await click('#dialogActions .gold');
+    await click('[data-ws=build]');
+    await click('#boardSettings');
+    assert.equal(await paper.inputValue(), 'Auto');
+    await click('#closeModal');
+    await click('[data-ws=editing]');
+    await click('#boardSettings');
+    assert.equal(await paper.inputValue(), 'Custom');
+    await click('#closeModal');
+    const guides = await page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 120;
+        c.height = 60;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        const dark = BeadColors.byCode.get('H7'), light = BeadColors.byCode.get('H1');
+        const p = { w: 6, h: 3, cells: new Uint16Array(18) };
+        p.cells.set([dark, dark, light, light], 7);
+        const red = (x, y) => ctx.getImageData(x, y, 1, 1).data[0];
+        const options = { grid: true, paper: '#162238' };
+        PatternView.draw(ctx, p, 0, 0, 20, options);
+        const result = {
+            outline: red(20, 30) > red(40, 30),
+            darkGrid: red(40, 30) > red(35, 30),
+            lightGrid: red(80, 30) < red(75, 30),
+            dot: red(10, 30) > red(6, 30),
+        };
+        PatternView.draw(ctx, p, 0, 0, 20, { ...options, grid: false });
+        result.noGrid = red(40, 30) === red(35, 30) && red(10, 30) === red(6, 30);
+        return result;
+    });
+    assert.deepEqual(guides, { outline: true, darkGrid: true, lightGrid: true, dot: true, noGrid: true });
     const scenes = new Set();
     const boards = new Set();
     const allSkins = ['sv-spring', 'sv-beach', 'sv-autumn', 'sv-winter', 'sv-mines', 'sv-island'];
@@ -62,6 +102,9 @@ async function testAppearance(browser) {
     assert.equal(scenes.size, 12);
     assert.equal(boards.size, 12);
     assert.equal(await exportHash(), reference);
+    await click('#boardSettings');
+    await paper.selectOption('Theme');
+    await click('#dialogActions .gold');
     // Verify cell fills never bleed across snapped grid seams at fractional zoom.
     const aligned = await page.evaluate(() => {
         const c = document.getElementById('mainCanvas');

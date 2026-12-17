@@ -53,6 +53,18 @@
         revision = 0,
         ready = false;
     const view = { x: 0, y: 0, zoom: 1, original: false, grid: true, codes: false, beads: false };
+    const boardChoices = ['Theme', 'Auto', 'Light', 'Blue', 'Gray', 'Dark', 'Custom'];
+    function boardSettings(build) {
+        const key = build ? 'beads.buildBoard' : 'beads.board';
+        const choice = preference(key);
+        const color = preference(key + '.color');
+        return {
+            key, choice: boardChoices.includes(choice) ? choice : build ? 'Auto' : 'Theme',
+            color: /^#[\da-f]{6}$/i.test(color) ? color : '#aab9c9',
+            preview: !build && preference(key + '.preview') === '1',
+        };
+    }
+    const normalBoard = boardSettings(false), buildBoard = boardSettings(true);
     let frame = 0,
         geometry,
         selection = null,
@@ -248,6 +260,9 @@
     }
     function draw() {
         geometry = PatternView.screenView(ctx, visible(), view, {
+            display: mode === 'build' ? buildBoard : normalBoard,
+            // Keep the background stable until a brush gesture commits.
+            paperSource: stroke ? project : undefined,
             src: original(),
             grid: usingDraft() ? draft.grid : project.config?.grid,
             box: selection?.box,
@@ -274,6 +289,7 @@
             active($(name), value);
         $('codes').disabled = raw || mode === 'build';
         $('beads').disabled = raw;
+        $('boardSettings').disabled = raw;
         $('viewLabel').hidden = !!selection || (!raw && mode !== 'generation');
         $('viewLabel').textContent = raw ? t('original') : t('previewOnly');
         screen.style.cursor = selection
@@ -1633,6 +1649,39 @@
     );
     for (const b of all('[data-ws]')) b.onclick = () => workspace(b.dataset.ws);
     on('toggleCompareBtn', compare);
+    on('boardSettings', () => {
+        const build = mode === 'build', settings = build ? buildBoard : normalBoard;
+        function dropdown(title, choices, value) {
+            const label = node('label', t(title));
+            const select = node('select');
+            for (const item of choices) select.add(new Option(t('board' + item), item));
+            select.value = value;
+            label.append(select);
+            content.append(label);
+            return select;
+        }
+        show('boardSettings', () => {
+            settings.preview = style.value === 'Preview';
+            settings.choice = paper.value;
+            settings.color = color.value;
+            preference(settings.key, settings.choice);
+            preference(settings.key + '.color', settings.color);
+            preference(settings.key + '.preview', settings.preview ? '1' : '0');
+            requestDraw();
+        });
+        const style = dropdown('boardMode', build ? ['Build'] : ['Clear', 'Preview'],
+            build ? 'Build' : settings.preview ? 'Preview' : 'Clear');
+        style.disabled = build;
+        const paper = dropdown('boardPaper', boardChoices, settings.choice);
+        const color = input('boardCustom', 'color', settings.color);
+        const update = () => {
+            paper.disabled = style.value === 'Preview';
+            color.parentElement.hidden = paper.disabled || paper.value !== 'Custom';
+        };
+        style.onchange = paper.onchange = update;
+        update();
+        content.append(node('p', t('boardHint')));
+    });
     on('showGridLines', () => {
         view.grid = !view.grid;
         requestDraw();
