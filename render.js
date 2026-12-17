@@ -320,60 +320,11 @@ const PatternView = (() => {
 
     function renderExport(p, opts) {
         const list = opts.stats ? BeadGrid.stats(p.cells) : [];
-        const total = list.reduce((a, [, n]) => a + n, 0);
-        let s = 32,
-            w,
-            h,
-            cols;
-        const margin = opts.coords ? 60 : 24;
-        // Keep the material legend readable, even for narrow strips and large palettes.
-        for (; s >= 2; s--) {
-            w = Math.max(720, p.w * s + margin * 2);
-            cols = Math.max(1, Math.floor((w - 44) / 165));
-            h = p.h * s + margin + 90 + Math.ceil(list.length / cols) * 36;
-            if (validImage(w, h)) break;
-        }
-        if (s < 2 || (opts.codes && s < 12)) throw Error('usePrint');
-        const out = canvas(w, h),
-            ctx = out.getContext('2d');
-        ctx.fillStyle = 'white';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#332549';
-        ctx.font = 'bold 21px sans-serif';
-        ctx.fillText(
-            p.name +
-                '    ' +
-                p.w +
-                ' × ' +
-                p.h +
-                '    ' +
-                p.brand +
-                (list.length
-                    ? '    ' +
-                      i18n.t('total') +
-                      '  ' +
-                      total +
-                      '    ' +
-                      i18n.t('info_color_count') +
-                      '  ' +
-                      list.length
-                    : ''),
-            26,
-            35,
-            w - 52
-        );
-        draw(ctx, p, (w - p.w * s) / 2, 48 + margin, s, { ...opts, print: true });
-        ctx.font = 'bold 17px monospace';
-        list.forEach(([id, n], i) => {
-            const x = 24 + (i % cols) * Math.floor((w - 44) / cols),
-                y = p.h * s + margin + 68 + Math.floor(i / cols) * 36;
-            ctx.fillStyle = palette[id].hex;
-            ctx.fillRect(x, y, 24, 24);
-            ctx.strokeStyle = '#3e3256';
-            ctx.strokeRect(x, y, 24, 24);
-            ctx.fillStyle = '#332549';
-            ctx.fillText(code(id, p.brand) + ' × ' + n, x + 32, y + 18, 124);
-        });
+        const sheet = BeadSheet.layout(p, opts, list.length);
+        const out = canvas(sheet.w * sheet.scale, sheet.h * sheet.scale);
+        const ctx = out.getContext('2d');
+        BeadSheet.paint(ctx, p, list, sheet, opts);
+        draw(ctx, p, sheet.x, sheet.y, sheet.pitch, { ...opts, print: true });
         return out;
     }
     function png(p, opts, copy) {

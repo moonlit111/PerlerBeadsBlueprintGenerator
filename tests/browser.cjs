@@ -28,8 +28,8 @@ async function testAppearance(browser) {
         })))
     ));
     const exportHash = async () => {
-        const download = page.waitForEvent('download');
         await click('#exportBtn');
+        const download = page.waitForEvent('download', { timeout: 15000 });
         await click('#dialogActions .gold');
         const file = await (await download).path();
         return createHash('sha256').update(await readFile(file)).digest('hex');
@@ -47,6 +47,20 @@ async function testAppearance(browser) {
     const open = await layout();
     assert.ok(open.width >= 940 && open.height >= 700 && open.left <= 210 && open.right <= 235);
     const reference = await exportHash();
+    const sheets = await page.evaluate(() => {
+        // Check all three stationery scales, with and without coordinates or a legend.
+        return [[16, 12, false, true], [52, 29, true, false], [76, 12, true, true]].map(([w, h, coords, stats]) => {
+            const p = BeadProject.create('花园'.repeat(45), w, h, BeadColors.ids);
+            for (let i = 0; i < p.cells.length; i++) p.cells[i] = 1 + i % 15;
+            const source = PatternView.renderExport(p, { grid: true, coords, stats, codes: true });
+            const data = source.getContext('2d').getImageData(0, 0, source.width, source.height);
+            const grid = BeadGeneration.scan({ source, data, allowed: p.allowed }, 'chart');
+            const pixels = BeadGrid.sample(data, grid, 'chart');
+            return grid.cols === w && grid.rows === h && pixels.every((rgb, i) =>
+                rgb === parseInt(BeadColors.palette[p.cells[i]].hex.slice(1), 16));
+        });
+    });
+    assert.deepEqual(sheets, [true, true, true]);
     await click('#boardSettings');
     const mode = el('#content select').first(), paper = el('#content select').last();
     assert.equal(await mode.inputValue(), 'Clear');
@@ -494,7 +508,7 @@ async function run(browser) {
     assert.equal(await el('.material').count(), 15);
     await click('#closeModal');
     await click('#exportBtn');
-    const download = page.waitForEvent('download');
+    const download = page.waitForEvent('download', { timeout: 15000 });
     await ok();
     const path = await (await download).path();
     await page.setInputFiles('#imageInput', path);

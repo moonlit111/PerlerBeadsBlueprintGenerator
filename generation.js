@@ -45,7 +45,10 @@ const BeadGeneration = (() => {
         const { width, height } = d.source;
         const ratio = 64 / Math.max(width, height);
         const initial = regular(d.source, Math.max(1, Math.round(width * ratio)), Math.max(1, Math.round(height * ratio)));
-        d.result = photo ? { confidence: 0, candidates: [initial] } : grid.detect(d.data, kind === 'chart');
+        const chart = kind === 'chart';
+        const exported = chart && typeof BeadSheet !== 'undefined' && BeadSheet.readGrid(d.data);
+        d.result = photo ? { confidence: 0, candidates: [initial] }
+            : exported ? { confidence: 100, candidates: [exported] } : grid.detect(d.data, chart);
         d.kind = kind;
         d.method = config?.method ?? (photo ? 'average' : 'dominant');
         d.simplify = config?.simplify ?? 0;

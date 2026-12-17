@@ -101,8 +101,8 @@ const sprites = {
         '......kkk......',
     ],
 };
-function icon(name) {
-    const sprite = sprites[name];
+// SVG in the workspace and pixels on exported sheets share the same artwork.
+function spritePixels(name, paint) {
     const palette = {
         k: '#362743',
         w: '#fffdf5',
@@ -120,21 +120,16 @@ function icon(name) {
         v: '#c8bbfa',
         b: '#9562ee',
     };
+    sprites[name].forEach((row, y) => [...row].forEach((ch, x) => {
+        if (palette[ch]) paint(x, y + 1, palette[ch]);
+    }));
+}
+function icon(name) {
     let markup = '';
-    if (sprite)
-        sprite.forEach((row, y) =>
-            [...row].forEach((ch, x) => {
-                if (palette[ch])
-                    markup +=
-                        '<rect x="' +
-                        x +
-                        '" y="' +
-                        (y + 1) +
-                        '" width="1" height="1" fill="' +
-                        palette[ch] +
-                        '"/>';
-            })
-        );
+    if (sprites[name])
+        spritePixels(name, (x, y, color) => {
+            markup += `<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`;
+        });
     else markup = '<path d="' + shapes[name] + '" stroke="currentColor" fill="none" stroke-width="1.6"/>';
     return (
         '<svg class="ico" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">' + markup + '</svg>'
