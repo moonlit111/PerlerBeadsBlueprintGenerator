@@ -36,6 +36,14 @@ for (const [cols, rows, dx, dy, ox, oy] of [
         assert.equal(G.resize(pixels, grid, 6, 8).length, 48);
     });
 }
+test('a grid above 100,000 cells cannot lend its high confidence to a smaller fallback', () => {
+    const result = G.detect(raster(320, 320, 2, 2));
+    assert.deepEqual(result.overLimit, {cols:320, rows:320});
+    assert.equal(result.confidence, 0);
+    assert.ok(result.candidates.length && result.candidates.every(g => G.valid(g.cols, g.rows)));
+    const native = G.detect(raster(300, 300, 1, 1));
+    assert.ok(native.candidates.some(g => g.cols === 300 && g.rows === 300));
+});
 test('flat and one-axis images need review', () => {
     const src = raster(15, 1, 12, 120);
     const result = G.detect(src);

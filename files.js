@@ -173,14 +173,59 @@ const BeadFiles = (() => {
         return opening;
     }
 
-    async function local(project) {
+    // Version 0 means the slot is empty. Existing unversioned saves start at 1.
+    // Keep the token outside downloaded projects and compare it in the same
+    // transaction as the write so two tabs cannot both replace the same save.
+    const savedImages = new WeakMap();
+    async function loadLocal() {
         const db = await openDatabase();
         return new Promise((resolve, reject) => {
-            const tx = db.transaction('projects', project ? 'readwrite' : 'readonly');
+            const tx = db.transaction('projects', 'readonly');
             const store = tx.objectStore('projects');
-            const req = project ? store.put(pack(project), 'current') : store.get('current');
-            tx.oncomplete = () => resolve(req.result);
+            const data = store.get('current');
+            const version = store.get('currentVersion');
+            data.onsuccess = () => {
+                // Legacy saves already include the PNG. Reassemble split records
+                // before unpack() so exported v1 projects keep the same format.
+                if (data.result?.source !== 'currentSource') return;
+                const image = store.get('currentSource');
+                image.onsuccess = () => { data.result.source = image.result; };
+            };
+            tx.oncomplete = () => resolve({
+                data: data.result, version: data.result === undefined ? 0 : version.result ?? 1,
+            });
             tx.onabort = () => reject(tx.error);
+        });
+    }
+    async function local(project, expected = 0) {
+        if (!project) return (await loadLocal()).data;
+        const db = await openDatabase();
+        const data = pack(project);
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction('projects', 'readwrite');
+            const store = tx.objectStore('projects');
+            const key = store.getKey('current');
+            const version = store.get('currentVersion');
+            let conflict = false;
+            version.onsuccess = () => {
+                const actual = key.result === undefined ? 0 : version.result ?? 1;
+                if (actual !== expected) {
+                    conflict = true;
+                    tx.abort();
+                    return;
+                }
+                if (project.source) {
+                    if (savedImages.get(project.source) !== expected) store.put(data.source, 'currentSource');
+                    data.source = 'currentSource';
+                } else store.delete('currentSource');
+                store.put(data, 'current');
+                store.put(expected + 1, 'currentVersion');
+            };
+            tx.oncomplete = () => {
+                if (project.source) savedImages.set(project.source, expected + 1);
+                resolve(expected + 1);
+            };
+            tx.onabort = () => reject(conflict ? Error('saveConflict') : tx.error);
         });
     }
     function download(blob, name) {
@@ -205,7 +250,7 @@ const BeadFiles = (() => {
     }
     return {
         palette, ids, systems, code, ink, part: grid.part, validImage, maxSide,
-        canvas, readImage, pack, unpack, local, save, csv, download,
+        canvas, readImage, pack, unpack, local, loadLocal, save, csv, download,
     };
 })();
 if (typeof module !== 'undefined') module.exports = BeadFiles;

@@ -196,12 +196,13 @@ const PatternView = (() => {
             ctx.font = 'bold ' + font + 'px monospace';
             for (let i = 0; i < w; i++)
                 if (i === 0 || (i + 1) % step === 0)
-                    ctx.fillText((p.x || 0) + i + 1, (snap(i * s) + snap((i + 1) * s)) / 2, -font, s * step * 0.96);
+                    ctx.fillText((p.x || 0) + i + 1, (snap(i * s) + snap((i + 1) * s)) / 2,
+                        -font - (print ? 6 : 0), s * step * 0.96);
             for (let j = 0; j < h; j++)
                 if (j === 0 || (j + 1) % step === 0)
                     ctx.fillText(
                         (p.y || 0) + j + 1,
-                        -font * 1.55,
+                        -font * 1.55 - (print ? 6 : 0),
                         (snap(j * s) + snap((j + 1) * s)) / 2,
                         font * 2.7
                     );
@@ -324,7 +325,9 @@ const PatternView = (() => {
         const out = canvas(sheet.w * sheet.scale, sheet.h * sheet.scale);
         const ctx = out.getContext('2d');
         BeadSheet.paint(ctx, p, list, sheet, opts);
-        draw(ctx, p, sheet.x, sheet.y, sheet.pitch, { ...opts, print: true });
+        draw(ctx, p, sheet.x, sheet.y, sheet.pitch, {
+            ...opts, print: true, paper: opts.grid ? BeadSheet.blankPaper : 'white',
+        });
         return out;
     }
     function png(p, opts, copy) {

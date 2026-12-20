@@ -40,15 +40,16 @@ const BeadGeneration = (() => {
         return { cols, rows, dx, dy, ox, oy };
     }
 
-    function scan(d, kind, config) {
+    function scan(d, kind, config, detected) {
         const photo = kind === 'photo';
         const { width, height } = d.source;
         const ratio = 64 / Math.max(width, height);
         const initial = regular(d.source, Math.max(1, Math.round(width * ratio)), Math.max(1, Math.round(height * ratio)));
         const chart = kind === 'chart';
         const exported = chart && typeof BeadSheet !== 'undefined' && BeadSheet.readGrid(d.data);
+        d.sheet = exported;
         d.result = photo ? { confidence: 0, candidates: [initial] }
-            : exported ? { confidence: 100, candidates: [exported] } : grid.detect(d.data, chart);
+            : exported ? { confidence: 100, candidates: [exported] } : detected ?? grid.detect(d.data, chart);
         d.kind = kind;
         d.method = config?.method ?? (photo ? 'average' : 'dominant');
         d.simplify = config?.simplify ?? 0;
@@ -58,6 +59,7 @@ const BeadGeneration = (() => {
         d.correct = kind === 'pixel' && (config?.correct ?? false);
         d.pins = (config?.pins ?? d.pins ?? []).filter((id) => d.allowed.includes(id));
         d.sample = null;
+        d.preview = null;
         return config?.grid ?? d.result.candidates[0];
     }
 
@@ -174,6 +176,8 @@ const BeadGeneration = (() => {
             d.sample.correct !== correct || d.sample.kind !== kind) {
             const result = kind === 'pixel' ? inspection.sample(data, d.grid, sampling, correct)
                 : { pixels: grid.sample(data, d.grid, sampling), shifted: 0 };
+            if (d.sheet && ['cols','rows','ox','oy','dx','dy'].every(k => d.grid[k] === d.sheet[k]))
+                BeadSheet.restoreBlanks(data, d.sheet, result.pixels);
             d.sample = { grid: d.grid, method: sampling, data, correct, kind, ...result };
         }
         const pixels = grid.resize(d.sample.pixels, d.grid, w, h);

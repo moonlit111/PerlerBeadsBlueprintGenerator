@@ -74,6 +74,18 @@ async function testAppearance(browser) {
         });
     });
     assert.deepEqual(sheets, [true, true, true]);
+    const whiteBeads = await page.evaluate(() => [false, true].map(codes => {
+        const p = BeadProject.create('White', 8, 6, BeadColors.ids);
+        const white = BeadColors.byCode.get('T1');
+        p.cells[1] = p.cells[29] = white;
+        p.cells[26] = 8;
+        const source = PatternView.renderExport(p, { grid:true, codes });
+        const data = source.getContext('2d').getImageData(0, 0, source.width, source.height);
+        const d = { source, data, allowed:p.allowed, brand:p.brand, w:p.w, h:p.h };
+        d.grid = BeadGeneration.scan(d,'chart');
+        return BeadGeneration.compute(d,BeadColors.palette).cells.every((id,i) => id === p.cells[i]);
+    }));
+    assert.deepEqual(whiteBeads, [true,true]);
     await click('#boardSettings');
     const mode = el('#content select').first(), paper = el('#content select').last();
     assert.equal(await mode.inputValue(), 'Clear');
@@ -298,12 +310,44 @@ async function testPrompts(browser) {
     assert.deepEqual(await outputSize(), [5, 3]);
     await click('#applyPromptSize');
     assert.deepEqual(await outputSize(), [29, 26]);
-    await click('#undoImageBtn');
+    await click('#restoreCanvas');
     await page.locator('#candidates button', { hasText: '40×30' }).click();
     assert.deepEqual(await outputSize(), [40, 30]);
     await click('#cancelDraft');
 
+    // A prompt-sized integer enlargement preserves padding and samples the entire canvas.
+    const aligned = await page.evaluate(() => {
+        const canvas = BeadFiles.canvas(29 * 4, 26 * 4);
+        canvas.getContext('2d').fillRect(4, 4, 27 * 4, 24 * 4);
+        return canvas.toDataURL().split(',')[1];
+    });
+    await page.setInputFiles('#imageInput', {
+        name: 'aligned.png', mimeType: 'image/png', buffer: Buffer.from(aligned, 'base64'),
+    });
+    await click('#applyPromptSize');
+    assert.deepEqual(await outputSize(), [29,26]);
+    assert.equal(await el('#gridColsInput').inputValue(), '4');
+    assert.equal(await el('#gridRowsInput').inputValue(), '4');
+    assert.ok(await el('#undoImageBtn').isDisabled());
+    await click('#cancelDraft');
+
     await page.setViewportSize({ width: 320, height: 648 });
+    await click('[data-ws=generation]');
+    await el('#mobilePalette').tap();
+    await page.waitForFunction(() => !document.querySelector('#applyPixelGridBtn').disabled);
+    assert.ok(await el('#applyPixelGridBtn').evaluate(b => {
+        const rect = b.getBoundingClientRect();
+        return rect.y > 0 && rect.bottom <= innerHeight && b.closest('#inspector') === document.activeElement;
+    }));
+    await page.keyboard.press('Tab');
+    assert.ok(await el('#draftBrand').evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Shift+Tab');
+    assert.ok(await el('#applyPixelGridBtn').evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Tab');
+    assert.ok(await el('#draftBrand').evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Escape');
+    assert.ok(await el('#mobilePalette').evaluate(el => el === document.activeElement));
+    await click('[data-ws=editing]');
     await page.evaluate(() => {
         navigator.clipboard.writeText = async () => { throw new Error('denied'); };
     });
@@ -525,6 +569,9 @@ async function run(browser) {
     await ok();
     const path = await (await download).path();
     await page.setInputFiles('#imageInput', path);
+    await page.waitForSelector('#workspace[data-mode=generation]');
+    await page.waitForFunction(() => !document.querySelector('#applyPixelGridBtn').disabled);
+    assert.equal(await el('[data-kind=chart]').getAttribute('aria-pressed'), 'true');
     await click('[data-kind=chart]');
     await click('#applyPixelGridBtn');
     await ok();
@@ -812,9 +859,221 @@ async function testSimplify(browser) {
     await page.close();
 }
 
+async function testImageAccuracy(browser) {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(8000);
+    await page.context().setOffline(true);
+    const workers = [];
+    page.on('worker', worker => workers.push(worker.url()));
+    await page.goto(url);
+    await page.waitForFunction(() => !document.body.inert);
+    const native = await page.evaluate(() => {
+        const photo = canvas => canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+        const original = studioCat(), w = original.width, h = original.height;
+        const cat = BeadGeneration.compute({
+            name:'Cat', source:original, data:photo(original), brand:'MARD', allowed:BeadColors.ids,
+            w,h,kind:'pixel',grid:BeadGeneration.regular(original,w,h),method:'dominant',limit:0,
+        },BeadColors.palette);
+        const source = PatternView.renderExport(cat,{grid:true,coords:true,codes:true,stats:true});
+        const d = { source, data:photo(source), allowed:cat.allowed, brand:cat.brand, w,h };
+        d.grid = BeadGeneration.scan(d,'chart');
+        const recovered = BeadGeneration.compute(d,BeadColors.palette);
+        const dense = BeadProject.create('Dense',100,1000,BeadColors.ids);
+        for (let i = 0; i < dense.cells.length; i++) dense.cells[i] = 1 + i % 12;
+        const chart = PatternView.renderExport(dense,{grid:true,coords:true,stats:true,codes:false});
+        const grid = BeadSheet.readGrid(photo(chart));
+        return {
+            beads: recovered.cells.filter(Boolean).length,
+            same: recovered.cells.every((id,i) => id === cat.cells[i]),
+            dense: [grid?.cols,grid?.rows],
+        };
+    });
+    assert.deepEqual(native, {beads:950, same:true, dense:[100,1000]});
+    const raster = await page.evaluate(() => {
+        const canvas = BeadFiles.canvas(1280,1280), ctx = canvas.getContext('2d');
+        for (let x = 0; x < 320; x++) for (let y = 0; y < 320; y++) {
+            ctx.fillStyle = (x+y)%2 ? '#000' : '#fff';
+            ctx.fillRect(x*4,y*4,4,4);
+        }
+        return canvas.toDataURL().split(',')[1];
+    });
+    const file = {name:'large.png', mimeType:'image/png', buffer:Buffer.from(raster,'base64')};
+    await page.setInputFiles('#imageInput',file);
+    await page.waitForSelector('#workspace[data-mode=generation]');
+    assert.equal(workers.length,1);
+    const status = await page.textContent('#pixelGridStatus');
+    assert.match(status, /320 × 320/);
+    assert.doesNotMatch(status, /100%/);
+    await page.click('#cancelDraft');
+    await page.evaluate(() => { window.Worker = class extends Worker { postMessage() {} }; });
+    await page.setInputFiles('#imageInput',file);
+    await page.click('#dialogActions button');
+    assert.equal(await page.getAttribute('#workspace','data-mode'),'editing');
+    await page.evaluate(() => { window.Worker = undefined; });
+    await page.setInputFiles('#imageInput',file);
+    await page.waitForSelector('#workspace[data-mode=generation]');
+    assert.equal(await page.textContent('#pixelGridStatus'), status);
+    await page.close();
+}
+
+async function testSaveConflicts(browser) {
+    const context = await browser.newContext();
+    await context.setOffline(true);
+    async function open(fail = false) {
+        const page = await context.newPage();
+        page.setDefaultTimeout(5000);
+        if (fail) await page.addInitScript(() => {
+            const original = indexedDB.open.bind(indexedDB);
+            indexedDB.open = () => {
+                indexedDB.open = original;
+                throw Error('Could not open');
+            };
+        });
+        await page.goto(url);
+        await page.waitForFunction(() => !document.body.inert);
+        return page;
+    }
+    async function rename(page, name, key) {
+        await page.click('#rename');
+        await page.fill('#content input',name);
+        await page.click('#dialogActions .gold');
+        await page.waitForFunction(key => document.querySelector('#saved').textContent === i18n.t(key),key);
+    }
+    const active = await open();
+    await active.evaluate(() => {
+        window.imageWrites = 0;
+        const put = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function(data,key) {
+            if (key === 'currentSource') window.imageWrites++;
+            return put.call(this,data,key);
+        };
+    });
+    await rename(active, 'First', 'saved');
+    const old = await open();
+    await rename(active, 'Second', 'saved');
+    assert.equal(await active.evaluate(() => window.imageWrites), 1);
+    assert.match(await active.evaluate(async () => (await BeadFiles.local()).source), /^data:image\/png;base64,/);
+    await rename(old, 'Stale', 'saveConflict');
+    const unread = await open(true);
+    await rename(unread, 'Unloaded', 'saveConflict');
+    for (const page of [old,unread]) {
+        assert.equal(await page.evaluate(async () => (await BeadFiles.local()).name), 'Second');
+        await page.click('#projectBtn');
+        const downloading = page.waitForEvent('download');
+        await page.click('#content button.gold');
+        const pack = JSON.parse(await readFile(await (await downloading).path()));
+        assert.equal(pack.name, page === old ? 'Stale' : 'Unloaded');
+    }
+    // A v1 record with the embedded PNG and no local revision must still load.
+    await active.evaluate(async () => {
+        const packed = await BeadFiles.local();
+        await new Promise((resolve,reject) => {
+            const req = indexedDB.open('perler-workshop',1);
+            req.onsuccess = () => {
+                const db = req.result;
+                const tx = db.transaction('projects','readwrite');
+                const store = tx.objectStore('projects');
+                store.delete('currentVersion');
+                store.delete('currentSource');
+                store.put(packed,'current');
+                tx.oncomplete = () => { db.close(); resolve(); };
+                tx.onabort = () => reject(tx.error);
+            };
+            req.onerror = () => reject(req.error);
+        });
+    });
+    const legacy = await open();
+    assert.equal(await legacy.textContent('#saved'),'已保存');
+    await rename(legacy,'Upgraded','saved');
+    assert.equal(await legacy.evaluate(async () => (await BeadFiles.local()).name),'Upgraded');
+    await context.close();
+}
+
+async function testExactDrawing(browser) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.context().setOffline(true);
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async text => { window.copied = text; } },
+    }));
+    const el = selector => page.locator(selector);
+    const click = selector => el(selector).click();
+    const download = async selector => {
+        const result = page.waitForEvent('download');
+        await click(selector);
+        return readFile(await (await result).path());
+    };
+    const saved = () => page.waitForFunction(() => document.querySelector('#saved').textContent === i18n.t('saved'));
+    await page.goto(url);
+    await page.waitForFunction(() => !document.body.inert);
+    await click('#copyPromptBtn');
+    await click('[data-format=layers]');
+    await el('#design-fixed').check();
+    assert.ok(await el('#designCopy').isDisabled());
+    await el('#design-width').fill('50');
+    await el('#design-height').fill('56');
+    await el('#design-subject').fill('草莓小兔');
+    const target = JSON.parse(await download('#designSpec'));
+    assert.deepEqual(target.occupied, [50,56]);
+    assert.equal(target.maxColors, 12);
+    assert.equal(target.margin, 1);
+    await click('#designCopy');
+    assert.match(await page.evaluate(() => window.copied), /草莓小兔[\s\S]*50 × 56/);
+    const path = resolve(__dirname, '../examples/strawberry-bunny.json');
+    await page.setInputFiles('#designFile', path);
+    await el('#applyDesign:enabled').waitFor();
+    assert.match(await el('#designStatus').textContent(), /50 × 56.*12.*2304.*1/);
+    assert.deepEqual(await el('.designPreview canvas').evaluate(c => [c.width,c.height]), [58,58]);
+    const png = await download('#designNative');
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [58,58]);
+    await el('#designJSON').fill('{}');
+    assert.ok(await el('#applyDesign').isDisabled());
+    assert.equal(await el('.designPreview canvas').count(), 0);
+    await el('#designStatus.designError').waitFor();
+    await page.setInputFiles('#designFile', path);
+    await click('#applyDesign');
+    await saved();
+    const stored = await page.evaluate(() => BeadFiles.local());
+    const expected = require('../bead-design.js').render(await readFile(path,'utf8'),target);
+    assert.deepEqual(stored, require('../files.js').pack(expected.project));
+    await page.reload();
+    await saved();
+    assert.equal(await el('#colorCountInfo').innerText(), '12');
+    await page.setViewportSize({ width: 320, height: 648 });
+    await click('#mobileToggle');
+    await click('#copyPromptBtn');
+    await click('[data-format=rows]');
+    assert.ok(await el('#content').evaluate(e => e.scrollWidth <= e.clientWidth));
+    await el('#design-w').fill('4');
+    await el('#design-h').fill('3');
+    await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error('denied'); }; });
+    await click('#designCopy');
+    assert.ok(await el('#designPrompt').evaluate(e => e.selectionEnd === e.value.length && e.value.length > 0));
+    assert.ok(await el('#content .designError').isVisible());
+    await click('#designImport');
+    const matrix = line => JSON.stringify({name:'Tiny',key:{A:'A8'},rows:['....', line, '....']});
+    await el('#designJSON').fill(matrix('.A.'));
+    await el('#designStatus.designError').waitFor();
+    assert.match(await el('#designStatus').textContent(), /第 2 行.*3.*4/);
+    assert.ok(await el('#applyDesign').isDisabled());
+    await el('#designJSON').fill(matrix('.AA.'));
+    await el('.designPreview canvas').waitFor();
+    assert.ok(await el('#content').evaluate(e => e.scrollWidth <= e.clientWidth));
+    await click('#applyDesign');
+    await click('#closeModal');
+    assert.deepEqual(await page.evaluate(() => BeadFiles.local()), stored);
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 (async () => {
     const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
     try {
+        await testExactDrawing(browser);
+        await testSaveConflicts(browser);
+        await testImageAccuracy(browser);
         await testSimplify(browser);
         await testAppearance(browser);
         await testPrompts(browser);

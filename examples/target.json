@@ -1,0 +1,26 @@
+{
+  "w": 58,
+  "h": 58,
+  "margin": 1,
+  "connected": true,
+  "maxColors": 12,
+  "palette": {
+    "F11": "#5A2121",
+    "H21": "#FFFBE1",
+    "G1": "#FFE2CE",
+    "F17": "#E69C79",
+    "T1": "#FFFFFF",
+    "F14": "#FFA9AD",
+    "F2": "#FC3D46",
+    "F8": "#BC0028",
+    "B9": "#27523A",
+    "B8": "#1C9C4F",
+    "B13": "#CAEB7B",
+    "A8": "#FFDA45"
+  },
+  "occupied": [
+    50,
+    56
+  ],
+  "previewScale": 16
+}

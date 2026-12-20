@@ -756,6 +756,41 @@ aside .stack {
     color: var(--text);
     text-align: center;
 }
+#draftActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 9px;
+    border-top: 1px solid var(--edge);
+    background: var(--paper);
+}
+#draftInfo, #applyPixelGridBtn {
+    grid-column: 1 / -1;
+}
+#draftActions button {
+    padding-inline: 3px;
+    font-size: 14px;
+    gap: 3px;
+}
+@media (min-width: 931px) {
+    #analyzeColorsBtn .ico { display: none; }
+}
+@media (max-width: 930px) {
+    #workspace #inspector.open > #gridSettingsSection {
+        max-height: calc(75dvh - 42px);
+    }
+    #draftActions button {
+        min-height: 40px;
+    }
+}
+@media (max-height: 460px) {
+    #workspace #inspector.open > #gridSettingsSection {
+        max-height: none;
+    }
+    #gridSettingsSection {
+        flex-shrink: 0;
+    }
+}
 #candidates,
 .presets {
     flex-wrap: wrap;
@@ -856,8 +891,94 @@ dialog::backdrop,
 #content input[type='text'] {
     width: 100%;
 }
-#modal:has(#promptText) {
+#modal:has(#promptText, .designModes, #designJSON) {
     width: min(94%, 600px);
+}
+.designModes button, .designSettings label, .designHead button {
+    font-size: 14px;
+}
+.designModes button {
+    overflow-wrap: anywhere;
+}
+.designSettings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+}
+.designSettings input[type=number] {
+    width: 70px;
+}
+.designSettings .presets, .designSubject {
+    grid-column: 1 / -1;
+}
+.designSubject {
+    align-items: stretch;
+    flex-direction: column;
+}
+.designHead {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.designPreview {
+    display: grid;
+    place-items: center;
+    border: var(--rim);
+    border-radius: 4px;
+    padding: 10px;
+    background: repeating-conic-gradient(var(--soft) 0 25%, var(--paper) 0 50%) 0/20px 20px;
+}
+.designPreview canvas {
+    image-rendering: pixelated;
+    width: 100%;
+    height: clamp(120px, 36dvh, 340px);
+    object-fit: contain;
+}
+.designText {
+    font: 14px/1.5 Consolas, monospace;
+    resize: vertical;
+    min-height: 90px;
+    height: clamp(92px, 16dvh, 160px);
+    width: 100%;
+    padding: 8px;
+    color: var(--ink);
+    background: var(--paper);
+    border: var(--rim);
+    border-radius: 4px;
+}
+.designError {
+    font-weight: bold;
+    color: var(--ink);
+    border-left: 4px solid var(--purple);
+    padding-left: 10px;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 490px) {
+    #content:has(.designModes, #designJSON) {
+        padding: 12px;
+        gap: 9px;
+    }
+    .designSettings {
+        gap: 8px;
+    }
+    .designSettings label:not(.designSubject):has(input[type=number]) {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: end;
+    }
+    .designSettings input[type=number] {
+        width: 100%;
+    }
+    .designSettings label:has(input[type=checkbox]) {
+        grid-column: 1 / -1;
+    }
+    #modal:has(#designImport, #applyDesign) #dialogActions {
+        padding: 10px;
+        gap: 6px;
+    }
+    #modal:has(#designImport, #applyDesign) #dialogActions button {
+        flex: 1;
+        font-size: 14px;
+    }
 }
 .promptField {
     display: flex;

@@ -25,6 +25,18 @@ const BeadSheet = (() => {
     // Short ruler ticks outside the grid also identify the exact extent on reimport.
     // Keep them at native resolution, independent of the scale of the artwork.
     const tick = '#ab754a';
+    // This near-white is outside the MARD palette. Only use it on our ruled
+    // sheets, so a real white bead and a blank cell survive a PNG round trip.
+    const blank = 0xfdfdfd;
+    function restoreBlanks({width, data}, {cols, ox, oy, dx, dy}, pixels) {
+        for (let i = 0; i < pixels.length; i++) {
+            // One pixel inside the top-left corner avoids the grid and the text.
+            const x = ox + i % cols * dx + 1;
+            const y = oy + Math.floor(i / cols) * dy + 1;
+            const j = (y * width + x) * 4;
+            if ((data[j] << 16 | data[j + 1] << 8 | data[j + 2]) === blank) pixels[i] = -1;
+        }
+    }
     function readGrid({ width, height, data }) {
         if (width < 840) return null;
         const pixel = (x, y) => {
@@ -182,5 +194,5 @@ const BeadSheet = (() => {
             ctx.restore();
         }
     }
-    return { website, layout, paint, readGrid };
+    return { website, layout, paint, readGrid, restoreBlanks, blankPaper: '#' + blank.toString(16) };
 })();

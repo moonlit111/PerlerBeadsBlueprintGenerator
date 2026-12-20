@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta http-equiv="Cache-Control" content="no-cache" />
     <title>拼豆图纸工坊</title>
-    <link rel="stylesheet" href="pixel-font.css?v=9eac17c4" />
-    <link rel="stylesheet" href="style.css?v=4e426e2c" />
+    <link rel="stylesheet" href="pixel-font.css?v=451348ca" />
+    <link rel="stylesheet" href="style.css?v=7313ea3c" />
     <link rel="stylesheet" href="themes.css?v=7cede170" />
   </head>
   <body data-skin="sv-spring">
@@ -96,6 +96,7 @@
             <button id="detectPixelGridBtn" class="raised" data-icon="scan" data-i18n="pixel_detect_button">
               扫描像素网格
             </button>
+            <button id="restoreCanvas" data-i18n="restoreCanvas" hidden></button>
             <p id="pixelGridStatus" role="status"></p>
             <div id="candidates" class="row"></div>
             <button id="selectGridBtn" class="raised" data-icon="grid" data-i18n="btn_select_grid">框选网格</button>
@@ -298,10 +299,12 @@
             <div class="row promptTools">
               <button id="copyDraftPromptBtn" class="raised full" data-icon="sparkle" data-i18n="promptTrigger" aria-haspopup="dialog"></button>
             </div>
-            <button id="analyzeColorsBtn" class="raised" data-icon="eye" data-i18n="preview"></button>
+          </div>
+          <div id="draftActions">
             <div id="draftInfo" role="status"></div>
-            <button id="applyPixelGridBtn" class="raised gold" data-icon="pencil" data-i18n="btn_gen_and_edit"></button>
+            <button id="analyzeColorsBtn" class="raised" data-icon="eye" data-i18n="preview"></button>
             <button id="cancelDraft" data-i18n="cancelDraft"></button>
+            <button id="applyPixelGridBtn" class="raised gold" data-icon="pencil" data-i18n="btn_gen_and_edit"></button>
           </div>
         </section>
         <section class="window" id="palettePanel">
@@ -384,25 +387,29 @@
     <div id="toast" role="status" hidden></div>
     <div id="print"></div>
     <script src="colors.js?v=c7bf9d3a"></script>
-    <script src="i18n.js?v=5f26af39"></script>
-    <script src="grid.js?v=0e1bfd5b"></script>
+    <script src="i18n.js?v=3c2c21fc"></script>
+    <script src="grid.js?v=123ac00c"></script>
     <script src="matching.js?v=6fed622e"></script>
     <script src="simplify.js?v=81b7ee77"></script>
     <script src="inspection.js?v=e8fec99a"></script>
     <script src="project.js?v=4f307755"></script>
-    <script src="generation.js?v=67bd0f74"></script>
+    <script src="bead-painter.js?v=5419786c"></script>
+    <script src="bead-validator.js?v=0fab2cda"></script>
+    <script src="bead-design.js?v=260c52d3"></script>
+    <script src="generation.js?v=77cd28f3"></script>
     <script src="art.js?v=ebb36c35"></script>
     <script src="icons.js?v=9f8b5068"></script>
-    <script src="files.js?v=39c595fc"></script>
-    <script src="sheet.js?v=636a8f04"></script>
-    <script src="render.js?v=8b4fe24d"></script>
+    <script src="files.js?v=1190e910"></script>
+    <script src="sheet.js?v=e9273a67"></script>
+    <script src="render.js?v=f52f2ec6"></script>
     <script src="scenery-assets.js?v=68201f84"></script>
     <script src="scenery.js?v=08c7f75f"></script>
     <script src="input.js?v=8be29911"></script>
-    <script src="ui.js?v=c59d6912"></script>
+    <script src="ui.js?v=46768354"></script>
+    <script src="bead-ui.js?v=1520a077"></script>
     <script src="supplies.js?v=e965d054"></script>
     <script src="simplify-ui.js?v=2d4f233a"></script>
     <script src="review.js?v=89072a3a"></script>
-    <script src="app.js?v=5c6b06d7"></script>
+    <script src="app.js?v=7d4c7f80"></script>
   </body>
 </html>

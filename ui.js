@@ -61,13 +61,46 @@ const StudioUI = (() => {
         if (!modal.open) modal.showModal();
         content.scrollTop = 0;
     }
+    let panel, opener;
     function drawer(id) {
+        const previous = opener;
+        panel = mobile.matches && id ? $(id) : null;
+        opener = panel && $(id === 'tools' ? 'mobileToggle' : 'mobilePalette');
+        for (const el of all('header, main, #mobileDock')) el.inert = !!panel;
         for (const key of ['tools', 'inspector']) {
-            $(key).classList.toggle('open', key === id);
-            $(key === 'tools' ? 'mobileToggle' : 'mobilePalette').setAttribute('aria-expanded', String(key === id));
+            const el = $(key), open = panel === el;
+            el.classList.toggle('open', open);
+            el.inert = !!panel && !open;
+            $(key === 'tools' ? 'mobileToggle' : 'mobilePalette').setAttribute('aria-expanded', String(open));
+            if (!open) {
+                for (const attr of ['role','aria-modal','aria-label','tabindex']) el.removeAttribute(attr);
+            }
         }
-        $('shade').hidden = !id || !mobile.matches;
+        $('shade').hidden = !panel;
+        if (panel) {
+            panel.setAttribute('role','dialog');
+            panel.setAttribute('aria-modal','true');
+            panel.setAttribute('aria-label',opener.textContent.trim());
+            panel.tabIndex = -1;
+            panel.focus({ preventScroll:true });
+        } else if (mobile.matches) previous?.focus({ preventScroll:true });
     }
+    document.addEventListener('keydown', e => {
+        if (!panel || modal.open) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            drawer();
+        } else if (e.key === 'Tab') {
+            const items = [...panel.querySelectorAll('button,input,select,textarea,summary,[tabindex]')]
+                .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+            const first = items[0], last = items.at(-1);
+            if (e.target === panel || e.target === (e.shiftKey ? first : last)) {
+                e.preventDefault();
+                (e.shiftKey ? last : first)?.focus();
+            }
+        }
+    });
     on('closeModal', () => modal.close());
     on(
         'modal',

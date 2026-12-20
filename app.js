@@ -69,27 +69,35 @@
         geometry,
         selection = null,
         hover = -1;
-    let saveStatus;
+    let saveStatus, saveVersion = 0, saveQueue = Promise.resolve();
     function status(key) {
         saveStatus = key;
         $('saved').textContent = t(key);
-        $('saved').classList.toggle('warning', key === 'noSave');
+        $('saved').classList.toggle('warning', key === 'noSave' || key === 'saveConflict');
+        $('saved').title = key === 'saveConflict' ? t('saveConflictHelp') : '';
     }
-    async function saveLocal() {
+    function saveLocal() {
         clearTimeout(saveTimer);
         saveTimer = 0;
         const current = revision;
-        try {
-            await BeadFiles.local(project);
-            if (current === revision) status('saved');
-        } catch {
-            if (current === revision) status('noSave');
-        }
+        saveQueue = saveQueue.then(async () => {
+            if (current !== revision || saveStatus === 'saveConflict') return;
+            try {
+                saveVersion = await BeadFiles.local(project, saveVersion);
+                if (current === revision) status('saved');
+            } catch (e) {
+                if (e?.message === 'saveConflict') {
+                    status('saveConflict');
+                    toast(t('saveConflictHelp'));
+                } else if (current === revision) status('noSave');
+            }
+        });
     }
     function changed() {
         pristine = false;
         revision++;
         clearTimeout(saveTimer);
+        if (saveStatus === 'saveConflict') return;
         status('saving');
         saveTimer = setTimeout(saveLocal, 220);
     }
@@ -157,7 +165,8 @@
                 chooseImage('pixel');
                 return;
             }
-            makeDraft(project.source, project.name, project.config.kind, false, project.config);
+            makeDraft({ source:project.source, data:picture(project.source), history:[] },
+                project.name, project.config.kind, project.config);
         }
         canvasInput.cancel();
         cancelSelection();
@@ -325,7 +334,14 @@
         try {
             const source = await BeadFiles.readImage(file);
             if (!(await importReady(token))) return;
-            makeDraft(source, file.name.replace(/\.[^.]*$/, '').slice(0, 90) || t('pixel'), kind, true);
+            const input = prepareImage(source, kind);
+            const { width, height } = input.source;
+            const ruledSheet = kind !== 'photo' && BeadSheet.readGrid(input.data);
+            if (ruledSheet) kind = 'chart';
+            else if (kind !== 'photo' && width * height >= 1_000_000) {
+                if (!(await detectLargeImage(input, kind)) || token !== loadToken) return;
+            }
+            makeDraft(input, file.name.replace(/\.[^.]*$/, '').slice(0, 90) || t('pixel'), kind);
             workspace('generation');
             if (mobile.matches) toast(t('previewOnly'));
         } catch (e) {
@@ -333,29 +349,59 @@
             toast(t(e.message === 'imageLimit' ? 'imageLimit' : 'msg_analyze_failed'));
         }
     }
-    function makeDraft(source, name, kind, fresh, config) {
-        draft = {
-            source,
-            name,
-            kind,
-            fresh,
-            data: picture(source),
-            history: [],
-            brand: project.brand,
-            allowed: project.allowed,
-        };
-        scan(kind, config);
-        if (fresh) {
-            const bounds = generation.contentBounds(draft.data);
-            if (bounds) {
-                const { x, y, w, h } = bounds;
-                transform(w, h, (ctx, img) => ctx.drawImage(img, -x, -y));
-            }
+    function fitsPrompt(source) {
+        return promptSize && source.width % promptSize.w === 0 &&
+            source.width / promptSize.w === source.height / promptSize.h;
+    }
+    function prepareImage(source, kind) {
+        const data = picture(source);
+        // Choose the canvas before grid detection. Undo can scan the original on demand.
+        const bounds = kind === 'pixel' && fitsPrompt(source) ? null : generation.contentBounds(data);
+        if (!bounds) return { source, data, history:[] };
+        const { x, y, w, h } = bounds;
+        const cropped = canvas(w,h);
+        cropped.getContext('2d', {willReadFrequently:true}).drawImage(source, -x, -y);
+        return { source:cropped, data:picture(cropped), history:[{source, kind, autoTrim:true}] };
+    }
+    async function detectLargeImage(input, kind) {
+        let worker;
+        try {
+            worker = G.detectorWorker();
+        } catch {
+            return true; // The regular scan below works without Worker support.
+        }
+        show('pixel_detect_button');
+        actions.append(button(t('btn_cancel'), () => modal.close()));
+        const cancelled = new AbortController();
+        try {
+            const response = await new Promise((resolve, reject) => {
+                modal.addEventListener('close', () => { if (!modal.open) resolve(null); },
+                    {signal:cancelled.signal});
+                worker.onmessage = e => resolve(e.data);
+                worker.onerror = worker.onmessageerror = reject;
+                worker.postMessage({image:input.data, chart:kind === 'chart'}, [input.data.data.buffer]);
+            });
+            if (!response || !modal.open) return false;
+            input.data = response.image;
+            input.detected = response.result;
+            return true;
+        } catch {
+            if (!modal.open) return false;
+            input.data = picture(input.source);
+            return true;
+        } finally {
+            cancelled.abort();
+            worker.terminate();
+            modal.close();
         }
     }
-    function scan(kind, config) {
+    function makeDraft({source, data, history, detected}, name, kind, config) {
+        draft = { source, data, history, name, kind, fresh:!config, brand:project.brand, allowed:project.allowed };
+        scan(kind, config, detected);
+    }
+    function scan(kind, config, detected) {
         cancelSelection();
-        const grid = generation.scan(draft, kind, config);
+        const grid = generation.scan(draft, kind, config, detected);
         const output = config ? { w: config.w ?? project.w, h: config.h ?? project.h } : undefined;
         setGrid(grid, config?.manual, output);
         fit();
@@ -387,23 +433,24 @@
         $('simplifyLevel').value = d.simplify || 0;
         $('draftBrand').value = d.brand;
         $('undoImageBtn').disabled = !d.history.length;
+        $('restoreCanvas').hidden = !d.history.at(-1)?.autoTrim;
         $('detectPixelGridBtn').hidden = d.kind === 'photo';
         $('selectGridBtn').hidden = d.kind === 'photo';
         $('advanced').hidden = d.kind === 'photo';
         for (const [id, key] of Object.entries(fields)) $(id).value = round(g[key]);
         active($('lockOutput'), lock);
         const confidence = d.result.confidence;
-        const status = d.manual
-            ? t('manual') + ' ' + g.cols + ' × ' + g.rows
-            : confidence >= 55
-              ? t('msg_pixel_detected', {
-                    cols: g.cols,
-                    rows: g.rows,
-                    pitchX: round(g.dx),
-                    pitchY: round(g.dy),
-                    confidence,
-                })
-              : t('msg_pixel_detect_low') + ' (' + confidence + '%)';
+        const first = d.result.candidates[0];
+        let status;
+        if (d.manual || first.cols !== g.cols || first.rows !== g.rows)
+            status = t('manual') + ' ' + g.cols + ' × ' + g.rows;
+        else if (d.result.overLimit)
+            status = t('gridTooLarge', d.result.overLimit) + ' ' + t('msg_grid_limit');
+        else if (confidence >= 55)
+            status = t('msg_pixel_detected', {
+                cols: g.cols, rows: g.rows, pitchX: round(g.dx), pitchY: round(g.dy), confidence,
+            });
+        else status = t('msg_pixel_detect_low') + ' (' + confidence + '%)';
         $('pixelGridStatus').textContent =
             d.kind === 'photo' ? t('local_file_note') : (d.kind === 'chart' ? t('verify') + ' · ' : '') + status;
         $('candidates').replaceChildren();
@@ -620,8 +667,9 @@
         if (!state) return;
         draft.source = state.source;
         draft.data = picture(state.source);
-        scan(state.kind, state);
+        scan(state.kind, state.autoTrim ? undefined : state);
     });
+    on('restoreCanvas', () => $('undoImageBtn').click());
     on('detectPixelGridBtn', () => scan(draft.kind));
     on('applyGridSettingsBtn', () => manualGrid(...Object.keys(fields).map((id) => $(id).valueAsNumber)));
     for (const [id, key] of Object.entries(fields))
@@ -918,7 +966,12 @@
         btn.hidden = !promptSize;
         if (promptSize) btn.textContent = t('usePromptSize', promptSize);
     }
-    on('applyPromptSize', () => changeSize(promptSize.w, promptSize.h));
+    on('applyPromptSize', () => {
+        const { w, h } = promptSize;
+        if (draft.kind === 'pixel' && fitsPrompt(draft.source))
+            setGrid(generation.regular(draft.source, w, h), true);
+        else changeSize(w, h);
+    });
     const promptPrefs = {
         w: 58,
         h: 58,
@@ -1209,6 +1262,7 @@
 
         applyStateToControls();
         syncFromControls();
+        BeadDesignUI.mount(source, state, p => replace({ ...p, size:project.size }));
     }
     for (const group of all('.promptTools')) {
         group.querySelector('button').onclick = openPromptModal;
@@ -1619,6 +1673,7 @@
     });
     on('projectBtn', () => {
         show('project');
+        if (saveStatus === 'saveConflict') content.append(node('p', t('saveConflictHelp'), 'warning'));
         content.append(
             node('p', project.name + ' · ' + project.w + ' × ' + project.h),
             button(
@@ -1783,9 +1838,10 @@
         } catch {}
         status('demo');
         try {
-            const data = await BeadFiles.local();
-            if (data) {
+            const { data, version } = await BeadFiles.loadLocal();
+            if (data !== undefined) {
                 project = await BeadFiles.unpack(data);
+                saveVersion = version;
                 pristine = false;
                 status('saved');
             }

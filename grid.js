@@ -34,6 +34,7 @@ const BeadGrid = (() => {
                     if (b) horizontal[y]++;
                 }
             }
+        let overLimit;
         if (chart) {
             const a = fitLines(vertical, h),
                 b = fitLines(horizontal, w);
@@ -41,6 +42,7 @@ const BeadGrid = (() => {
                 const grid = { cols: a.count, rows: b.count, dx: a.pitch, dy: b.pitch, ox: a.start, oy: b.start };
                 return { confidence: Math.round(95 * Math.min(a.ratio, b.ratio)), candidates: [grid] };
             }
+            if (a && b) overLimit = { cols: a.count, rows: b.count };
         }
         const axes = [xs, ys].map(fitAxis);
         // Bilinear scaling spreads each edge across the whole cell. The slope
@@ -81,14 +83,20 @@ const BeadGrid = (() => {
         y = y || { ...x, offset: 0 };
         const confidence = missing ? 0 : Math.round(100 * Math.min(x.score, y.score));
         const candidates = [];
-        function add(dx, dy, ox = 0, oy = 0) {
+        function add(dx, dy, ox = 0, oy = 0, primary = false) {
             const cols = Math.floor((w - ox) / dx + 0.02),
                 rows = Math.floor((h - oy) / dy + 0.02);
-            if (!valid(cols, rows) || candidates.some((g) => g.cols === cols && g.rows === rows)) return;
+            if (!valid(cols, rows)) {
+                if (primary && cols > 0 && rows > 0) overLimit ??= { cols, rows };
+                return;
+            }
+            if (candidates.some((g) => g.cols === cols && g.rows === rows)) return;
             candidates.push({ cols, rows, dx, dy, ox, oy });
         }
         if (confidence >= 55 || (missing && (axes[0].length || axes[1].length)))
-            add(x.pitch, y.pitch, x.offset, y.offset);
+            add(x.pitch, y.pitch, x.offset, y.offset, confidence >= 55);
+        // A fallback size must never inherit the score of a discarded pitch.
+        const score = candidates.length && !overLimit ? confidence : 0;
         if (small) add(1, 1);
         if (!candidates.length) {
             const scale = Math.max(1, Math.max(w, h) / 64);
@@ -98,7 +106,8 @@ const BeadGrid = (() => {
             for (const f of [2, 0.5])
                 if (Math.min(x.pitch, y.pitch) * f >= 1) add(x.pitch * f, y.pitch * f, x.offset, y.offset);
         }
-        return { confidence, candidates: candidates.slice(0, 3) };
+        if (!small && valid(w,h)) add(1, 1);
+        return { confidence: score, candidates: candidates.slice(0, 3), overLimit };
     }
 
     // Chart grid lines span most of the picture, with gaps at intersections. Collapse
@@ -396,6 +405,24 @@ const BeadGrid = (() => {
         return { name, brand, x, y, w, h, cells: region };
     }
 
-    return { valid, detect, sample, resize, match, stats, flood, clearBorder, merge, line, boards, part };
+    // A blob worker also works when the application is opened directly on file://.
+    // Only the local detector functions form the script. Pixels travel as data.
+    function detectorWorker() {
+        const source = [
+            'const valid = ' + valid.toString() + ';',
+            fitLines.toString(), fitAxis.toString(), detect.toString(),
+            'self.onmessage = ({data: {image, chart}}) => {',
+            '    const result = detect(image, chart);',
+            '    self.postMessage({image, result}, [image.data.buffer]);',
+            '};',
+        ].join('\n');
+        const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+        try {
+            return new Worker(url);
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+    return { valid, detect, detectorWorker, sample, resize, match, stats, flood, clearBorder, merge, line, boards, part };
 })();
 if (typeof module !== 'undefined') module.exports = BeadGrid;
